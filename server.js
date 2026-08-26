@@ -1,0 +1,732 @@
+require("dotenv").config();
+
+const express = require("express");
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// .env se values
+const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
+const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
+const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
+
+app.use(express.json());
+
+// Request logger
+app.use((req, res, next) => {
+  console.log("REQUEST RECEIVED:", req.method, req.url);
+  next();
+});
+
+// Home route
+app.get("/", (req, res) => {
+  res.send("WhatsApp Bot Server is Running!");
+});
+
+// ===============================
+// WEBHOOK VERIFICATION
+// ===============================
+
+app.get("/webhook", (req, res) => {
+  console.log("Webhook GET Request Received");
+  console.log("Query:", req.query);
+
+  const mode = req.query["hub.mode"];
+  const token = req.query["hub.verify_token"];
+  const challenge = req.query["hub.challenge"];
+
+  if (mode === "subscribe" && token === VERIFY_TOKEN) {
+    console.log("WEBHOOK VERIFIED");
+    return res.status(200).send(challenge);
+  }
+
+  console.log("WEBHOOK VERIFICATION FAILED");
+  return res.sendStatus(403);
+});
+
+// ===============================
+// SEND WHATSAPP MESSAGE
+// ===============================
+
+async function sendWhatsAppMessage(to, message) {
+  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+
+      headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: to,
+        type: "text",
+        text: {
+          body: message,
+        },
+      }),
+    });
+
+    const data = await response.json();
+
+    console.log("WhatsApp Send Response:");
+    console.log(JSON.stringify(data, null, 2));
+
+    return data;
+  } catch (error) {
+    console.error("WhatsApp Send Error:");
+    console.error(error.message);
+  }
+};
+
+// ===============================
+// MAIN MENU back button
+// ===============================
+
+async function sendResponseWithMainMenu(to, message) {
+  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
+
+  const body = {
+    messaging_product: "whatsapp",
+    to,
+    type: "interactive",
+    interactive: {
+      type: "button",
+      body: { text: message },
+      action: {
+        buttons: [
+          { type: "reply", reply: { id: "main_menu", title: "🏠 Main Menu" } },
+        ],
+      },
+    },
+  };
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+    console.log("Reply Response:", JSON.stringify(data, null, 2));
+  } catch (error) {
+    console.error("Reply Error:", error.message);
+  }
+}
+
+// ===============================
+// MAIN MENU - CLICKABLE LIST
+// ===============================
+
+async function sendMainMenu(to) {
+  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
+
+  const body = {
+    messaging_product: "whatsapp",
+    to: to,
+    type: "interactive",
+
+    interactive: {
+      type: "list",
+
+      header: {
+        type: "text",
+        text: "Dhanlaxmi Computer Academy",
+      },
+
+      body: {
+        text: "कृपया नीचे से अपनी service चुनें: \n मेन्यू पर जाने के लिए 'menu' type करें।",
+      },
+
+      footer: {
+        text: "Dhanlaxmi Computer Academy",
+      },
+
+      action: {
+        button: "View Services",
+
+        sections: [
+          {
+            title: "Our Services",
+
+            rows: [
+              {
+                id: "about_us",
+                title: "About Us",
+                description: "हमसे सीधे संपर्क करें",
+              },
+              {
+                id: "computer_acadmy",
+                title: "Computer acadmy",
+                description: "Computer courses",
+              },
+              {
+                id: "mp_online",
+                title: "MP Online Services",
+                description: "MP Online की सभी सेवाएँ",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  };
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+
+      headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    console.log("Main Menu Response:");
+    console.log(JSON.stringify(data, null, 2));
+  } catch (error) {
+    console.error("Main Menu Error:");
+    console.error(error.message);
+  }
+}
+
+// ===============================
+// About us
+// ===============================
+
+async function sendAboutUsMenu(to) {
+  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
+
+  const body = {
+    messaging_product: "whatsapp",
+    to: to,
+    type: "interactive",
+
+    interactive: {
+      type: "list",
+
+      header: {
+        type: "text",
+        text: "About US and Join with us on socal media",
+      },
+
+      body: {
+        text: "कृपया अपनी service चुनें: \n मेन्यू पर जाने के लिए 'menu' type करें।",
+      },
+
+      footer: {
+        text: "Dhanlaxmi Computer Academy",
+      },
+
+      action: {
+        button: "view Services",
+
+        sections: [
+          {
+            title: "About us & socal media",
+
+            rows: [
+              {
+                id: "whatsapp_group",
+                title: "WhatsApp Group",
+                description: "हमारे WhatsApp Group से जुड़ें",
+              },
+              {
+                id: "website",
+                title: "Our Website",
+                description: "हमारी website देखें",
+              },
+              {
+                id: "call",
+                title: "Call Us",
+                description: "हमसे सीधे संपर्क करें",
+              },
+              {
+                id: "instagram",
+                title: "Instagram",
+                description: "follow on instagram",
+              },
+              {
+                id: "email",
+                title: "Email",
+                description: "Contact us to email",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  };
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+
+      headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    console.log("Main Menu Response:");
+    console.log(JSON.stringify(data, null, 2));
+  } catch (error) {
+    console.error("Main Menu Error:");
+    console.error(error.message);
+  }
+}
+
+// ===============================
+// MP ONLINE SUB MENU
+// ===============================
+
+async function sendComputerCoursesMenu(to) {
+  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
+
+  const body = {
+    messaging_product: "whatsapp",
+    to: to,
+    type: "interactive",
+
+    interactive: {
+      type: "list",
+
+      header: {
+        type: "text",
+        text: "💻 Computer Courses",
+      },
+
+      body: {
+        text: "कृपया अपना course चुनें: \n मेन्यू पर जाने के लिए 'menu' type करें।",
+      },
+
+      footer: {
+        text: "Dhanlaxmi Computer Academy",
+      },
+
+      action: {
+        button: "View Courses",
+
+        sections: [
+          {
+            title: "Computer Courses",
+
+            rows: [
+              {
+                id: "typing",
+                title: "Typing",
+                description: "Typing course services",
+              },
+              {
+                id: "basic_computer",
+                title: "Basic Computer",
+                description: "Basic computer course services",
+              },
+              {
+                id: "advance_computer",
+                title: "Advance Computer",
+                description: "Advance computer course services",
+              },
+              {
+                id: "pgdca",
+                title: "PGDCA",
+                description:
+                  "PGDCA (Post Graduate Diploma in Computer Applications) course services",
+              },
+              {
+                id: "dca",
+                title: "DCA",
+                description:
+                  "DCA (Diploma in Computer Applications) course services",
+              },
+              {
+                id: "mp_online_work",
+                title: "MP Online Work",
+                description: "MP Online work services",
+              },
+              {
+                id: "ms_office",
+                title: "MS Office",
+                description: "MS Office course services",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  };
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+
+      headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    console.log("Computer Courses Menu Response:");
+    console.log(JSON.stringify(data, null, 2));
+  } catch (error) {
+    console.error("Computer Courses Menu Error:");
+    console.error(error.message);
+  }
+}
+
+// ===============================
+// MP ONLINE Services
+// ===============================
+
+async function sendMPOnlineMenu(to) {
+  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
+
+  const body = {
+    messaging_product: "whatsapp",
+    to: to,
+    type: "interactive",
+
+    interactive: {
+      type: "list",
+
+      header: {
+        type: "text",
+        text: "💻 MP Online Services",
+      },
+
+      body: {
+        text: "कृपया अपनी service चुनें:",
+      },
+
+      footer: {
+        text: "Dhanlaxmi Computer Academy",
+      },
+
+      action: {
+        button: "View Services",
+
+        sections: [
+          {
+            title: "MP Online Services",
+
+            rows: [
+              {
+                id: "pan_card",
+                title: "PAN Card",
+                description: "PAN Card बनवाना / सुधार",
+              },
+              {
+                id: "ayushman",
+                title: "Ayushman Card",
+                description: "Ayushman Card service",
+              },
+              {
+                id: "samagra",
+                title: "Samagra ID",
+                description: "Samagra ID service",
+              },
+              {
+                id: "income_certificate",
+                title: "Income Certificate",
+                description: "Income Certificate",
+              },
+              {
+                id: "caste_certificate",
+                title: "Caste Certificate",
+                description: "Caste Certificate",
+              },
+              {
+                id: "domicile",
+                title: "Domicile Certificate",
+                description: "Domicile Certificate",
+              },
+              {
+                id: "scholarship",
+                title: "Scholarship",
+                description: "Scholarship services",
+              },
+              {
+                id: "online_forms",
+                title: "Online Forms",
+                description: "Online form services",
+              },
+              {
+                id: "bill_payment",
+                title: "Bill Payment",
+                description: "Bill payment service",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  };
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+
+      headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    console.log("MP Online Menu Response:");
+    console.log(JSON.stringify(data, null, 2));
+  } catch (error) {
+    console.error("MP Online Menu Error:");
+    console.error(error.message);
+  }
+}
+
+const RESPONSES = {
+
+  // About Us
+  whatsapp_group: 
+    `👥 *WhatsApp Group*\n\n
+    हमारे WhatsApp Group से जुड़ें:\n
+    https://chat.whatsapp.com/GLdxiHXE4TcDVDpCFICm38`,
+
+  website: 
+    `🌐 *Website*\n\nSorry, website coming soon.`,
+
+  call: 
+    `📞 *Contact Us*\n\n+91 7509795279 & 8305137492`,
+
+  instagram: 
+    `📸 *Instagram*\n\n
+    https://www.instagram.com/dhanlaxmi_computer_007k?igsi=MW83cXNjZzA2NHB1cg==`,
+
+  email: `📧 *Email*\n\ndhanlaxmimponline@gmail.com`,
+
+
+
+  // Computer Courses
+
+
+  typing: 
+    `⌨️ *Typing Course*\n\n  
+    हिंदी और Engish में तेज़ और सही टाइपिंग करना सीखें।
+    अभी शुरू करें और अपनी टाइपिंग की स्पीड बढ़ाएँ! \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!`,
+
+  basic_computer: 
+    `💻 *Basic Computer Course*\n\n
+        कंप्यूटर की Basic Knowledge सीखें और कंप्यूटर का सही तरीके से उपयोग करना जानें।
+        Typing, MS Word, MS Excel, Internet और अन्य जरूरी Computer Skills सीखें।.\n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!`,
+
+  advance_computer: 
+  `💻 *Advance Computer Course*\n\n
+    कंप्यूटर की Advanced Knowledge सीखें और अपने Computer Skills को बेहतर बनाएं।
+    Advanced Excel, PowerPoint, Internet, Data Management और अन्य जरूरी Advanced Skills सीखें।
+    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+
+  pgdca: 
+  `📜 *PGDCA*\n\n
+    PGDCA (Post Graduate Diploma in Computer Applications) का Complete Course सीखें और अपने Computer Skills को Professional Level तक बढ़ाएं।
+    Programming, Database, MS Office, Internet और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+
+  dca: 
+  `📜 *DCA*\n\n
+     DCA (Diploma in Computer Applications) का Complete Course सीखें और अपने Computer Skills को मजबूत बनाएं।
+    MS Word, MS Excel, PowerPoint, Internet, Typing और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। 
+    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+
+  mp_online_work:
+     `🖥️ *MP Online Work Course*\n\n
+     MP Online की विभिन्न Online Services और Digital Services का उपयोग करना सीखें।
+    Online Form, Certificate, Application, Payment और अन्य जरूरी Online Services की जानकारी प्राप्त करें।
+    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+
+  ms_office: 
+    `📑 *MS Office Course*\n\n
+    MS Office के जरूरी Applications को आसान तरीके से सीखें और अपने Computer Skills को बेहतर बनाएं।
+    MS Word, MS Excel, MS PowerPoint, MS Access और अन्य Office Tools का Practical ज्ञान
+    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+
+
+
+  // MP Online Services
+
+
+  pan_card: 
+    `🪪 *PAN Card*\n\n
+    1. New pan \n
+    2. conrrection pan card\n
+    pan card se jo bhi related problem ho to contact kre \n 8305137492 `,
+
+  ayushman: 
+    `🏥 *Ayushman Card*\n\n
+    New apply, update or adhik info ya issue ke liye contact kre.`,
+
+  samagra: 
+    `🆔 *Samagra ID*\n\n
+    Samgra se related koi bhi issue Contact us.`,
+
+  income_certificate: 
+    `📄 *Income Certificate*\n\n
+    immediatly apply krway only 200 repey me more info follow & contact us.`,
+
+  caste_certificate: 
+    `📄 *Caste Certificate*\n\n
+    only 750 rupey/- me more info follow & contact us`,
+
+  domicile: 
+    `📄 *Domicile Certificate*\n\n
+    immediatly apply krway only 200 repey me more info follow & contact us`,
+
+  scholarship: 
+    `🎓 *Scholarship*\n\n
+    scholar form fill krway.`,
+
+  online_forms: 
+    `📝 *Online Forms*\n\n
+    Any Government form fill krway.`,
+
+  bill_payment: 
+    `💳 *Bill Payment*\n\n
+    https://billing.mpez.co.in/ Check kre.`,
+};
+
+// ===============================
+// RECEIVE WHATSAPP MESSAGE
+// ===============================
+
+// Already processed WhatsApp message IDs
+const processedMessages = new Set();
+
+app.post("/webhook", async (req, res) => {
+  console.log("WhatsApp Webhook Data:");
+  console.log(JSON.stringify(req.body, null, 2));
+
+  // Meta ko turant response
+  res.sendStatus(200);
+
+  try {
+    const entry = req.body.entry?.[0];
+    const change = entry?.changes?.[0];
+    const value = change?.value;
+
+    if (change?.field !== "messages") {
+      return;
+    }
+
+    const message = value?.messages?.[0];
+
+    // Status events जैसे sent/delivered/read को ignore करें
+    if (!message) {
+      console.log("No user message found. Status/event ignored.");
+      return;
+    }
+
+    // Message ID से duplicate रोकें
+    const messageId = message.id;
+
+    if (processedMessages.has(messageId)) {
+      console.log("Duplicate message ignored:", messageId);
+      return;
+    }
+
+    processedMessages.add(messageId);
+
+    // Memory को बहुत बड़ा होने से रोकें
+    if (processedMessages.size > 1000) {
+      const firstId = processedMessages.values().next().value;
+      processedMessages.delete(firstId);
+    }
+
+    const from = message.from;
+
+    let userMessage = "";
+
+    if (message.type === "text") {
+      userMessage = message.text?.body?.trim().toLowerCase() || "";
+    } else if (message.type === "interactive") {
+      if (message.interactive?.type === "list_reply") {
+        userMessage = message.interactive.list_reply.id;
+      } else if (message.interactive?.type === "button_reply") {
+        userMessage = message.interactive.button_reply.id;
+      } else {
+        console.log("Unsupported interactive message");
+        return;
+      }
+    } else {
+      console.log("Message type:", message.type);
+      return;
+    }
+
+    console.log("User Message:", userMessage);
+    console.log("From:", from);
+
+
+    // =========================
+    // MAIN MENU
+    // =========================
+
+
+    // 👇 YAHAN SE NAYA BLOCK SHURU (purana "let reply;" wala pura hissa yahan se replace hoga)
+    if (
+      userMessage === "main_menu" ||
+      ["hi", "hello", "hii", "hey", "menu"].includes(userMessage)
+    ) {
+      await sendMainMenu(from);
+      return;
+    } else if (userMessage === "about_us") {
+      await sendAboutUsMenu(from);
+      return;
+    } else if (userMessage === "computer_acadmy") {
+      await sendComputerCoursesMenu(from);
+      return;
+    } else if (userMessage === "mp_online") {
+      await sendMPOnlineMenu(from);
+      return;
+    } else if (RESPONSES[userMessage]) {
+      await sendResponseWithMainMenu(from, RESPONSES[userMessage]);
+      return;
+    } else {
+      await sendResponseWithMainMenu(
+        from,
+        "❌ यह option उपलब्ध नहीं है।\n\nMain Menu के लिए नीचे बटन दबाएं।"
+      );
+      return;
+    }
+    // 👆 YAHAN TAK NAYA BLOCK KHATAM
+
+  } catch (error) {
+    console.error("Webhook Processing Error:");
+    console.error(error);
+  }
+});
+
+// ===============================
+// START SERVER
+// ===============================
+
+console.log("ABOUT TO START SERVER");
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
