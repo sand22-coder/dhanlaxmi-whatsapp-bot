@@ -727,6 +727,6 @@ app.post("/webhook", async (req, res) => {
 
 console.log("ABOUT TO START SERVER");
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
 });
