@@ -1,6 +1,15 @@
 require("dotenv").config();
 
+console.log("DB_HOST:", process.env.DB_HOST);
+console.log("DB_USER:", process.env.DB_USER);
+console.log("DB_NAME:", process.env.DB_NAME);
+console.log("DB_PASSWORD exists:", !!process.env.DB_PASSWORD);
+console.log("DB_PASSWORD length:", process.env.DB_PASSWORD?.length);
+
 const express = require("express");
+
+// DATABASE CONNECT
+const db = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -292,7 +301,7 @@ async function sendAboutUsMenu(to) {
 }
 
 // ===============================
-// MP ONLINE SUB MENU
+// Computer course
 // ===============================
 
 async function sendComputerCoursesMenu(to) {
@@ -615,8 +624,11 @@ const RESPONSES = {
 // RECEIVE WHATSAPP MESSAGE
 // ===============================
 
+
 // Already processed WhatsApp message IDs
 const processedMessages = new Set();
+
+const userSessions = new Map();
 
 app.post("/webhook", async (req, res) => {
   console.log("WhatsApp Webhook Data:");
@@ -694,18 +706,45 @@ app.post("/webhook", async (req, res) => {
     ) {
       await sendMainMenu(from);
       return;
+
     } else if (userMessage === "about_us") {
       await sendAboutUsMenu(from);
       return;
+
     } else if (userMessage === "computer_acadmy") {
       await sendComputerCoursesMenu(from);
       return;
-    } else if (userMessage === "mp_online") {
+    } else if (
+   [
+      "typing",
+      "basic_computer",
+      "advance_computer",
+      "pgdca",
+      "dca",
+      "mp_online_work",
+      "ms_office",
+    ].includes(userMessage)
+  ) {
+    userSessions.set(from, {
+      course: userMessage,
+      step: "waiting_for_name",
+    });
+
+    await sendWhatsAppMessage(
+      from,
+      "📝 कृपया अपना पूरा नाम लिखें।"
+    );
+
+    return;
+  }
+     else if (userMessage === "mp_online") {
       await sendMPOnlineMenu(from);
       return;
+
     } else if (RESPONSES[userMessage]) {
       await sendResponseWithMainMenu(from, RESPONSES[userMessage]);
       return;
+
     } else {
       await sendResponseWithMainMenu(
         from,
@@ -720,6 +759,28 @@ app.post("/webhook", async (req, res) => {
     console.error(error);
   }
 });
+
+
+
+// ===============================
+// DATABASE CONNECTION TEST
+// ===============================
+
+async function testDatabaseConnection() {
+  try {
+    const connection = await db.getConnection();
+
+    console.log("MySQL Database Connected Successfully!");
+
+    connection.release();
+  } catch (error) {
+    console.error("MySQL Database Connection Failed:");
+    console.error(error.message);
+  }
+}
+
+testDatabaseConnection();
+
 
 // ===============================
 // START SERVER
