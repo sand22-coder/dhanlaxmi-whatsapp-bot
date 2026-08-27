@@ -142,7 +142,7 @@ async function sendMainMenu(to) {
       },
 
       body: {
-        text: "कृपया नीचे से अपनी service चुनें: \n मेन्यू पर जाने के लिए 'menu' type करें।",
+        text: "कृपया नीचे से अपनी service चुनें:",
       },
 
       footer: {
