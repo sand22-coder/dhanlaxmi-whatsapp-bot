@@ -168,7 +168,7 @@ async function sendMainMenu(to) {
             rows: [
               {
                 id: "about_us",
-                title: "About Us",
+                title: "Direct Contact & join us",
                 description: "हमसे सीधे संपर्क करें",
               },
               {
@@ -373,6 +373,11 @@ async function sendComputerCoursesMenu(to) {
                 title: "MS Office",
                 description: "MS Office course services",
               },
+              {
+                id: "other_service",
+                title: "other service",
+                description: "other service",
+              }
             ],
           },
         ],
@@ -483,6 +488,11 @@ async function sendMPOnlineMenu(to) {
                 title: "Bill Payment",
                 description: "Bill payment service",
               },
+              {
+                id: "other_service",
+                title: "other service",
+                description: "other service",
+              }
             ],
           },
         ],
@@ -532,7 +542,8 @@ const RESPONSES = {
 
   email: `📧 *Email*\n\ndhanlaxmimponline@gmail.com`,
 
-
+  other_service: `📝 कृपया बताएं आपको कौन-सी service चाहिए। \n\n
+    अपनी आवश्यक service का नाम लिखें।`,
 
   // Computer Courses
 
@@ -540,12 +551,12 @@ const RESPONSES = {
   typing: 
     `⌨️ *Typing Course*\n\n  
     हिंदी और Engish में तेज़ और सही टाइपिंग करना सीखें।
-    अभी शुरू करें और अपनी टाइपिंग की स्पीड बढ़ाएँ! \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!`,
+    अभी शुरू करें और अपनी टाइपिंग की स्पीड बढ़ाएँ! \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>`,
 
   basic_computer: 
     `💻 *Basic Computer Course*\n\n
         कंप्यूटर की Basic Knowledge सीखें और कंप्यूटर का सही तरीके से उपयोग करना जानें।
-        Typing, MS Word, MS Excel, Internet और अन्य जरूरी Computer Skills सीखें।.\n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!`,
+        Typing, MS Word, MS Excel, Internet और अन्य जरूरी Computer Skills सीखें।.\n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>`,
 
   advance_computer: 
   `💻 *Advance Computer Course*\n\n
@@ -556,25 +567,25 @@ const RESPONSES = {
   pgdca: 
   `📜 *PGDCA*\n\n
     PGDCA (Post Graduate Diploma in Computer Applications) का Complete Course सीखें और अपने Computer Skills को Professional Level तक बढ़ाएं।
-    Programming, Database, MS Office, Internet और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+    Programming, Database, MS Office, Internet और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
 
   dca: 
   `📜 *DCA*\n\n
      DCA (Diploma in Computer Applications) का Complete Course सीखें और अपने Computer Skills को मजबूत बनाएं।
     MS Word, MS Excel, PowerPoint, Internet, Typing और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। 
-    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
 
   mp_online_work:
      `🖥️ *MP Online Work Course*\n\n
      MP Online की विभिन्न Online Services और Digital Services का उपयोग करना सीखें।
     Online Form, Certificate, Application, Payment और अन्य जरूरी Online Services की जानकारी प्राप्त करें।
-    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
 
   ms_office: 
     `📑 *MS Office Course*\n\n
     MS Office के जरूरी Applications को आसान तरीके से सीखें और अपने Computer Skills को बेहतर बनाएं।
     MS Word, MS Excel, MS PowerPoint, MS Access और अन्य Office Tools का Practical ज्ञान
-    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
 
 
 
@@ -585,39 +596,39 @@ const RESPONSES = {
     `🪪 *PAN Card*\n\n
     1. New pan \n
     2. conrrection pan card\n
-    pan card se jo bhi related problem ho to contact kre \n 8305137492 `,
+    pan card se jo bhi related problem ho to contact kre \n <b>7509795279<b> `,
 
   ayushman: 
     `🏥 *Ayushman Card*\n\n
-    New apply, update or adhik info ya issue ke liye contact kre.`,
+    New apply, update or adhik info ya issue ke liye contact kre. \n <b>7509795279<b>`,
 
   samagra: 
     `🆔 *Samagra ID*\n\n
-    Samgra se related koi bhi issue Contact us.`,
+    Samgra se related koi bhi issue Contact us \n <b>7509795279<b>.`,
 
   income_certificate: 
     `📄 *Income Certificate*\n\n
-    immediatly apply krway only 200 repey me more info follow & contact us.`,
+    immediatly apply krway only 200 repey me more info follow & contact us \n <b>7509795279<b>.`,
 
   caste_certificate: 
     `📄 *Caste Certificate*\n\n
-    only 750 rupey/- me more info follow & contact us`,
+    only 750 rupey/- me more info follow & contact us \n <b>7509795279<b>`,
 
   domicile: 
     `📄 *Domicile Certificate*\n\n
-    immediatly apply krway only 200 repey me more info follow & contact us`,
+    immediatly apply krway only 200 repey me more info follow & contact us \n <b>7509795279<b>`,
 
   scholarship: 
     `🎓 *Scholarship*\n\n
-    scholar form fill krway.`,
+    scholar form fill krway \n <b>7509795279<b>.`,
 
   online_forms: 
     `📝 *Online Forms*\n\n
-    Any Government form fill krway.`,
+    Any Government form fill krway \n <b>7509795279<b>.`,
 
   bill_payment: 
     `💳 *Bill Payment*\n\n
-    https://billing.mpez.co.in/ Check kre.`,
+    https://billing.mpez.co.in/ Check kre \n <b>7509795279<b>.`,
 };
 
 // ===============================
@@ -676,11 +687,15 @@ app.post("/webhook", async (req, res) => {
 
     if (message.type === "text") {
       userMessage = message.text?.body?.trim().toLowerCase() || "";
+
     } else if (message.type === "interactive") {
+
       if (message.interactive?.type === "list_reply") {
         userMessage = message.interactive.list_reply.id;
+
       } else if (message.interactive?.type === "button_reply") {
         userMessage = message.interactive.button_reply.id;
+
       } else {
         console.log("Unsupported interactive message");
         return;
@@ -692,6 +707,123 @@ app.post("/webhook", async (req, res) => {
 
     console.log("User Message:", userMessage);
     console.log("From:", from);
+
+
+    // =========================
+    // GLOBAL MAIN MENU
+    // =========================
+
+    if (
+      userMessage === "main_menu" ||
+      ["hi", "hello", "hii", "hey", "menu", "3"].includes(userMessage)
+    ) {
+      // पुराना session हटाएँ
+      userSessions.delete(from);
+
+      await sendMainMenu(from);
+      return;
+    }
+
+    // =========================
+    // SESSION FLOW - NAME
+    // =========================
+
+    const session = userSessions.get(from);
+
+    if (session?.step === "waiting_for_name") {
+      session.name = userMessage;
+      session.step = "waiting_for_address";
+
+      userSessions.set(from, session);
+
+      await sendWhatsAppMessage(
+        from,
+        "📍 कृपया अपना पूरा Address लिखें।"
+      );
+
+      return;
+    }
+
+
+    // =========================
+    // SESSION FLOW - ADDRESS
+    // =========================
+
+    if (session?.step === "waiting_for_address") {
+      session.address = userMessage;
+      session.step = "waiting_for_confirmation";
+
+      userSessions.set(from, session);
+
+      await sendWhatsAppMessage(
+        from,
+        `📋 कृपया अपनी जानकारी check करें:
+
+    📚 Service: ${session.service}
+    👤 Name: ${session.name}
+    📍 Address: ${session.address}
+
+    क्या यह जानकारी सही है?
+
+    Reply करें:
+    1️⃣ Confirm
+    2️⃣ Back
+    3️⃣ Main Menu`
+      );
+
+      return;
+    }
+
+    // =========================
+// SESSION FLOW - CONFIRM
+// =========================
+
+if (
+  session?.step === "waiting_for_confirmation" &&
+  ["confirm", "1"].includes(userMessage)
+) {
+  try {
+    await db.execute(
+      `INSERT INTO applications
+      (whatsapp_number, name, address, category, service, status)
+      VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        from,
+        session.name,
+        session.address,
+        session.category,
+        session.service,
+        "pending",
+      ]
+    );
+
+    // Database save होने के बाद session हटाएँ
+        userSessions.delete(from);
+
+        await sendResponseWithMainMenu(
+          from,
+          `✅ आपकी जानकारी सफलतापूर्वक submit हो गई।
+
+    📚 Service: ${session.service}
+    👤 Name: ${session.name}
+    📍 Address: ${session.address}
+
+    📌 Status: Pending`
+        );
+
+        return;
+
+      } catch (error) {
+        console.error("Database Insert Error:", error.message);
+
+        await sendResponseWithMainMenu(
+          from,
+          "❌ आपकी जानकारी save नहीं हो सकी। कृपया बाद में दोबारा प्रयास करें।"
+        );
+
+        return;
+      }
+    }
 
 
     // =========================
@@ -726,7 +858,8 @@ app.post("/webhook", async (req, res) => {
     ].includes(userMessage)
   ) {
     userSessions.set(from, {
-      course: userMessage,
+      category: "computer_academy",
+      service: userMessage,
       step: "waiting_for_name",
     });
 
