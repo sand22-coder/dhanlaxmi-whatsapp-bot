@@ -89,7 +89,7 @@ async function sendWhatsAppMessage(to, message) {
     console.error("WhatsApp Send Error:");
     console.error(error.message);
   }
-};
+}
 
 // ===============================
 // MAIN MENU back button
@@ -374,10 +374,10 @@ async function sendComputerCoursesMenu(to) {
                 description: "MS Office course services",
               },
               {
-                id: "other_service",
+                id: "computer_other",
                 title: "other service",
-                description: "other service",
-              }
+                description: "अपनी आवश्यक service लिखें",
+              },
             ],
           },
         ],
@@ -489,10 +489,10 @@ async function sendMPOnlineMenu(to) {
                 description: "Bill payment service",
               },
               {
-                id: "other_service",
-                title: "other service",
-                description: "other service",
-              }
+                id: "mp_other",
+                title: "Other Service",
+                description: "अपनी आवश्यक service लिखें",
+              },
             ],
           },
         ],
@@ -523,21 +523,16 @@ async function sendMPOnlineMenu(to) {
 }
 
 const RESPONSES = {
-
   // About Us
-  whatsapp_group: 
-    `👥 *WhatsApp Group*\n\n
+  whatsapp_group: `👥 *WhatsApp Group*\n\n
     हमारे WhatsApp Group से जुड़ें:\n
     https://chat.whatsapp.com/GLdxiHXE4TcDVDpCFICm38`,
 
-  website: 
-    `🌐 *Website*\n\nSorry, website coming soon.`,
+  website: `🌐 *Website*\n\nSorry, website coming soon.`,
 
-  call: 
-    `📞 *Contact Us*\n\n+91 7509795279 & 8305137492`,
+  call: `📞 *Contact Us*\n\n+91 7509795279 & 8305137492`,
 
-  instagram: 
-    `📸 *Instagram*\n\n
+  instagram: `📸 *Instagram*\n\n
     https://www.instagram.com/dhanlaxmi_computer_007k?igsi=MW83cXNjZzA2NHB1cg==`,
 
   email: `📧 *Email*\n\ndhanlaxmimponline@gmail.com`,
@@ -547,94 +542,95 @@ const RESPONSES = {
 
   // Computer Courses
 
-
-  typing: 
-    `⌨️ *Typing Course*\n\n  
+  typing: `⌨️ *Typing Course*\n\n  
     हिंदी और Engish में तेज़ और सही टाइपिंग करना सीखें।
     अभी शुरू करें और अपनी टाइपिंग की स्पीड बढ़ाएँ! \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>`,
 
-  basic_computer: 
-    `💻 *Basic Computer Course*\n\n
+  basic_computer: `💻 *Basic Computer Course*\n\n
         कंप्यूटर की Basic Knowledge सीखें और कंप्यूटर का सही तरीके से उपयोग करना जानें।
         Typing, MS Word, MS Excel, Internet और अन्य जरूरी Computer Skills सीखें।.\n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>`,
 
-  advance_computer: 
-  `💻 *Advance Computer Course*\n\n
+  advance_computer: `💻 *Advance Computer Course*\n\n
     कंप्यूटर की Advanced Knowledge सीखें और अपने Computer Skills को बेहतर बनाएं।
     Advanced Excel, PowerPoint, Internet, Data Management और अन्य जरूरी Advanced Skills सीखें।
     \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
 
-  pgdca: 
-  `📜 *PGDCA*\n\n
+  pgdca: `📜 *PGDCA*\n\n
     PGDCA (Post Graduate Diploma in Computer Applications) का Complete Course सीखें और अपने Computer Skills को Professional Level तक बढ़ाएं।
     Programming, Database, MS Office, Internet और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
 
-  dca: 
-  `📜 *DCA*\n\n
+  dca: `📜 *DCA*\n\n
      DCA (Diploma in Computer Applications) का Complete Course सीखें और अपने Computer Skills को मजबूत बनाएं।
     MS Word, MS Excel, PowerPoint, Internet, Typing और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। 
     \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
 
-  mp_online_work:
-     `🖥️ *MP Online Work Course*\n\n
+  mp_online_work: `🖥️ *MP Online Work Course*\n\n
      MP Online की विभिन्न Online Services और Digital Services का उपयोग करना सीखें।
     Online Form, Certificate, Application, Payment और अन्य जरूरी Online Services की जानकारी प्राप्त करें।
     \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
 
-  ms_office: 
-    `📑 *MS Office Course*\n\n
+  ms_office: `📑 *MS Office Course*\n\n
     MS Office के जरूरी Applications को आसान तरीके से सीखें और अपने Computer Skills को बेहतर बनाएं।
     MS Word, MS Excel, MS PowerPoint, MS Access और अन्य Office Tools का Practical ज्ञान
     \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
 
-
-
   // MP Online Services
 
-
-  pan_card: 
-    `🪪 *PAN Card*\n\n
+  pan_card: `🪪 *PAN Card*\n\n
     1. New pan \n
     2. conrrection pan card\n
     pan card se jo bhi related problem ho to contact kre \n <b>7509795279<b> `,
 
-  ayushman: 
-    `🏥 *Ayushman Card*\n\n
+  ayushman: `🏥 *Ayushman Card*\n\n
     New apply, update or adhik info ya issue ke liye contact kre. \n <b>7509795279<b>`,
 
-  samagra: 
-    `🆔 *Samagra ID*\n\n
+  samagra: `🆔 *Samagra ID*\n\n
     Samgra se related koi bhi issue Contact us \n <b>7509795279<b>.`,
 
-  income_certificate: 
-    `📄 *Income Certificate*\n\n
+  income_certificate: `📄 *Income Certificate*\n\n
     immediatly apply krway only 200 repey me more info follow & contact us \n <b>7509795279<b>.`,
 
-  caste_certificate: 
-    `📄 *Caste Certificate*\n\n
+  caste_certificate: `📄 *Caste Certificate*\n\n
     only 750 rupey/- me more info follow & contact us \n <b>7509795279<b>`,
 
-  domicile: 
-    `📄 *Domicile Certificate*\n\n
+  domicile: `📄 *Domicile Certificate*\n\n
     immediatly apply krway only 200 repey me more info follow & contact us \n <b>7509795279<b>`,
 
-  scholarship: 
-    `🎓 *Scholarship*\n\n
+  scholarship: `🎓 *Scholarship*\n\n
     scholar form fill krway \n <b>7509795279<b>.`,
 
-  online_forms: 
-    `📝 *Online Forms*\n\n
+  online_forms: `📝 *Online Forms*\n\n
     Any Government form fill krway \n <b>7509795279<b>.`,
 
-  bill_payment: 
-    `💳 *Bill Payment*\n\n
+  bill_payment: `💳 *Bill Payment*\n\n
     https://billing.mpez.co.in/ Check kre \n <b>7509795279<b>.`,
+};
+
+
+const SERVICE_NAMES = {
+  typing: "Typing",
+  basic_computer: "Basic Computer",
+  advance_computer: "Advance Computer",
+  pgdca: "PGDCA",
+  dca: "DCA",
+  mp_online_work: "MP Online Work",
+  ms_office: "MS Office",
+
+  pan_card: "PAN Card",
+  ayushman: "Ayushman",
+  samagra: "Samagra",
+  income_certificate: "Income Certificate",
+  caste_certificate: "Caste Certificate",
+  domicile_certificate: "Domicile Certificate",
+  scholarship: "Scholarship",
+  online_forms: "Online forms",
+  bill_payment: "Bill payment",
+  mp_other: "Other"
 };
 
 // ===============================
 // RECEIVE WHATSAPP MESSAGE
 // ===============================
-
 
 // Already processed WhatsApp message IDs
 const processedMessages = new Set();
@@ -687,15 +683,11 @@ app.post("/webhook", async (req, res) => {
 
     if (message.type === "text") {
       userMessage = message.text?.body?.trim().toLowerCase() || "";
-
     } else if (message.type === "interactive") {
-
       if (message.interactive?.type === "list_reply") {
         userMessage = message.interactive.list_reply.id;
-
       } else if (message.interactive?.type === "button_reply") {
         userMessage = message.interactive.button_reply.id;
-
       } else {
         console.log("Unsupported interactive message");
         return;
@@ -707,7 +699,6 @@ app.post("/webhook", async (req, res) => {
 
     console.log("User Message:", userMessage);
     console.log("From:", from);
-
 
     // =========================
     // GLOBAL MAIN MENU
@@ -730,20 +721,95 @@ app.post("/webhook", async (req, res) => {
 
     const session = userSessions.get(from);
 
+    // =========================
+    // BACK SYSTEM
+    // =========================
+
+    if (userMessage === "back" || userMessage === "2") {
+
+      // Custom Service step पर Back → उसी Category का Menu
+      if (session?.step === "waiting_for_custom_service") {
+        const category = session.category;
+
+        userSessions.delete(from);
+
+        if (category === "computer_academy") {
+          await sendComputerCoursesMenu(from);
+        } else if (category === "mp_online") {
+          await sendMPOnlineMenu(from);
+        }
+
+        return;
+      }
+
+      // Name step पर Back → Computer Academy Menu
+      if (session?.step === "waiting_for_name") {
+        const category = session.category;
+
+        userSessions.delete(from);
+
+        if (category === "computer_academy") {
+          await sendComputerCoursesMenu(from);
+        } else if (category === "mp_online") {
+          await sendMPOnlineMenu(from);
+        }
+
+        return;
+      }
+
+      // Address step पर Back → Name दोबारा पूछें
+      if (session?.step === "waiting_for_address") {
+        session.name = "";
+        session.step = "waiting_for_name";
+
+        userSessions.set(from, session);
+
+        await sendWhatsAppMessage(from, "👤 कृपया अपना पूरा नाम दोबारा लिखें।");
+
+        return;
+      }
+
+      // Confirmation पर Back → Address दोबारा पूछें
+      if (session?.step === "waiting_for_confirmation") {
+        session.address = "";
+        session.step = "waiting_for_address";
+
+        userSessions.set(from, session);
+
+        await sendWhatsAppMessage(from, "📍 कृपया अपना Address दोबारा लिखें।");
+
+        return;
+      }
+    }
+
+    // =========================
+    // SESSION FLOW - CUSTOM SERVICE
+    // =========================
+
+    if (session?.step === "waiting_for_custom_service") {
+      session.service = userMessage;
+      session.step = "waiting_for_name";
+
+      userSessions.set(from, session);
+
+      await sendWhatsAppMessage(
+        from,
+        "👤 कृपया अपना पूरा नाम लिखें।"
+      );
+
+      return;
+    }
+
     if (session?.step === "waiting_for_name") {
       session.name = userMessage;
       session.step = "waiting_for_address";
 
       userSessions.set(from, session);
 
-      await sendWhatsAppMessage(
-        from,
-        "📍 कृपया अपना पूरा Address लिखें।"
-      );
+      await sendWhatsAppMessage(from, "📍 कृपया अपना पूरा Address लिखें।");
 
       return;
     }
-
 
     // =========================
     // SESSION FLOW - ADDRESS
@@ -768,68 +834,65 @@ app.post("/webhook", async (req, res) => {
     Reply करें:
     1️⃣ Confirm
     2️⃣ Back
-    3️⃣ Main Menu`
+    3️⃣ Main Menu`,
       );
 
       return;
     }
 
     // =========================
-// SESSION FLOW - CONFIRM
-// =========================
+    // SESSION FLOW - CONFIRM
+    // =========================
 
-if (
-  session?.step === "waiting_for_confirmation" &&
-  ["confirm", "1"].includes(userMessage)
-) {
-  try {
-    await db.execute(
-      `INSERT INTO applications
+    if (
+      session?.step === "waiting_for_confirmation" &&
+      ["confirm", "1"].includes(userMessage)
+    ) {
+      try {
+        await db.execute(
+          `INSERT INTO applications
       (whatsapp_number, name, address, category, service, status)
       VALUES (?, ?, ?, ?, ?, ?)`,
-      [
-        from,
-        session.name,
-        session.address,
-        session.category,
-        session.service,
-        "pending",
-      ]
-    );
+          [
+            from,
+            session.name,
+            session.address,
+            session.category,
+            session.service,
+            "pending",
+          ],
+        );
 
-    // Database save होने के बाद session हटाएँ
+        // Database save होने के बाद session हटाएँ
         userSessions.delete(from);
 
         await sendResponseWithMainMenu(
           from,
           `✅ आपकी जानकारी सफलतापूर्वक submit हो गई।
 
-    📚 Service: ${session.service}
-    👤 Name: ${session.name}
-    📍 Address: ${session.address}
+          📚 Service: ${session.service}
+          👤 Name: ${session.name}
+          📍 Address: ${session.address}
 
-    📌 Status: Pending`
+          📌 Status: Pending`,
         );
 
         return;
-
       } catch (error) {
         console.error("Database Insert Error:", error.message);
 
         await sendResponseWithMainMenu(
           from,
-          "❌ आपकी जानकारी save नहीं हो सकी। कृपया बाद में दोबारा प्रयास करें।"
+          "❌ आपकी जानकारी save नहीं हो सकी। कृपया बाद में दोबारा प्रयास करें।",
         );
 
         return;
       }
     }
 
-
     // =========================
     // MAIN MENU
     // =========================
-
 
     // 👇 YAHAN SE NAYA BLOCK SHURU (purana "let reply;" wala pura hissa yahan se replace hoga)
     if (
@@ -838,62 +901,115 @@ if (
     ) {
       await sendMainMenu(from);
       return;
-
     } else if (userMessage === "about_us") {
       await sendAboutUsMenu(from);
       return;
-
     } else if (userMessage === "computer_acadmy") {
       await sendComputerCoursesMenu(from);
       return;
     } else if (
-   [
-      "typing",
-      "basic_computer",
-      "advance_computer",
-      "pgdca",
-      "dca",
-      "mp_online_work",
-      "ms_office",
-    ].includes(userMessage)
-  ) {
-    userSessions.set(from, {
-      category: "computer_academy",
-      service: userMessage,
-      step: "waiting_for_name",
-    });
+      [
+        "typing",
+        "basic_computer",
+        "advance_computer",
+        "pgdca",
+        "dca",
+        "mp_online_work",
+        "ms_office",
+      ].includes(userMessage)
+    ) {
+      userSessions.set(from, {
+        category: "computer_academy",
+        service: userMessage,
+        step: "waiting_for_name",
+      });
 
-    await sendWhatsAppMessage(
-      from,
-      "📝 कृपया अपना पूरा नाम लिखें।"
-    );
+      await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
 
-    return;
-  }
-     else if (userMessage === "mp_online") {
+      return;
+    }
+
+    else if (userMessage === "computer_other") {
+
+      userSessions.set(from, {
+        category: "computer_academy",
+        service: "",
+        step: "waiting_for_custom_service",
+      });
+
+      await sendWhatsAppMessage(
+        from,
+        "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी Computer Academy service चाहिए।"
+     );
+
+      return;
+    }
+    
+    else if (userMessage === "mp_online") {
       await sendMPOnlineMenu(from);
+      return;
+
+          // 👇 MP ONLINE NORMAL SERVICES
+    } else if (
+      [
+        "pan_card",
+        "ayushman",
+        "samagra",
+        "income_certificate",
+        "caste_certificate",
+        "domicile",
+        "scholarship",
+        "online_forms",
+        "bill_payment",
+        "mp_other"
+      ].includes(userMessage)
+    ) {
+      userSessions.set(from, {
+        category: "mp_online",
+        service: userMessage,
+        step: "waiting_for_name",
+      });
+
+      await sendWhatsAppMessage(
+        from,
+        "📝 कृपया अपना पूरा नाम लिखें।"
+      );
+
+      return;
+
+    //  MP ONLINE OTHER यहीं
+    } else if (userMessage === "mp_other") {
+
+      userSessions.set(from, {
+        category: "mp_online",
+        service: "",
+        step: "waiting_for_custom_service",
+      });
+
+      await sendWhatsAppMessage(
+        from,
+        "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी MP Online service चाहिए।"
+      );
+
       return;
 
     } else if (RESPONSES[userMessage]) {
       await sendResponseWithMainMenu(from, RESPONSES[userMessage]);
       return;
-
     } else {
       await sendResponseWithMainMenu(
         from,
-        "❌ यह option उपलब्ध नहीं है।\n\nMain Menu के लिए नीचे बटन दबाएं।"
+        "❌ यह option उपलब्ध नहीं है।\n\nMain Menu के लिए नीचे बटन दबाएं।",
       );
       return;
     }
-    // 👆 YAHAN TAK NAYA BLOCK KHATAM
 
+    // YAHAN TAK NAYA BLOCK KHATAM
   } catch (error) {
     console.error("Webhook Processing Error:");
     console.error(error);
   }
 });
-
-
 
 // ===============================
 // DATABASE CONNECTION TEST
@@ -914,7 +1030,6 @@ async function testDatabaseConnection() {
 
 testDatabaseConnection();
 
-
 // ===============================
 // START SERVER
 // ===============================
@@ -922,5 +1037,5 @@ testDatabaseConnection();
 console.log("ABOUT TO START SERVER");
 
 app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
