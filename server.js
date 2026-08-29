@@ -1,17 +1,26 @@
 require("dotenv").config();
 
-console.log("DB_HOST:", process.env.DB_HOST);
-console.log("DB_USER:", process.env.DB_USER);
-console.log("DB_NAME:", process.env.DB_NAME);
-console.log("DB_PASSWORD exists:", !!process.env.DB_PASSWORD);
-console.log("DB_PASSWORD length:", process.env.DB_PASSWORD?.length);
+const requiredEnv = [
+  "DB_HOST",
+  "DB_USER",
+  "DB_NAME",
+  "DB_PASSWORD",
+  "VERIFY_TOKEN",
+  "WHATSAPP_ACCESS_TOKEN",
+  "PHONE_NUMBER_ID",
+];
+
+for (const key of requiredEnv) {
+  if (!process.env[key]) {
+    throw new Error(`Missing required environment variable: ${key}`);
+  }
+}
 
 const express = require("express");
 
 // DATABASE CONNECT
 const db = require("./db");
 
-const app = express();
 const PORT = process.env.PORT || 5000;
 
 // .env se values
@@ -19,7 +28,16 @@ const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
 const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
 
-app.use(express.json());
+const app = express();
+
+app.use(
+ express.json({
+ verify: (req, res, buf) => {
+ req.rawBody = buf;
+ },
+ }),
+);
+
 
 // Request logger
 app.use((req, res, next) => {
@@ -27,10 +45,84 @@ app.use((req, res, next) => {
   next();
 });
 
-// Home route
-app.get("/", (req, res) => {
-  res.send("WhatsApp Bot Server is Running!");
+
+// ===============================
+// RAW BODY CAPTURE FOR SIGNATURE
+// ===============================
+
+app.use(express.json({
+ verify: (req, res, buf) => {
+ req.rawBody = buf.toString();
+ },
+}));
+
+
+// ===============================
+// WEBHOOK SIGNATURE VERIFICATION
+// ===============================
+
+const crypto = require("crypto");
+
+app.use(
+ express.json({
+ verify: (req, res, buf) => {
+ req.rawBody = buf;
+ },
+ }),
+);
+
+function verifyMetaSignature(req, res, next) {
+ const signature = req.get("x-hub-signature-256");
+
+ if (!signature || !req.rawBody) {
+ return res.sendStatus(401);
+ }
+
+ const expected =
+ "sha256=" +
+ crypto
+.createHmac("sha256", process.env.APP_SECRET)
+.update(req.rawBody)
+.digest("hex");
+
+ const actualBuffer = Buffer.from(signature);
+ const expectedBuffer = Buffer.from(expected);
+
+ if (
+ actualBuffer.length !== expectedBuffer.length ||
+ !crypto.timingSafeEqual(actualBuffer, expectedBuffer)
+ ) {
+ return res.sendStatus(401);
+ }
+
+ next();
+}
+
+app.get("/webhook", (req, res) => {
+ const mode = req.query["hub.mode"];
+ const token = req.query["hub.verify_token"];
+ const challenge = req.query["hub.challenge"];
+
+ if (mode === "subscribe" && token === VERIFY_TOKEN) {
+ return res.status(200).send(challenge);
+ }
+
+ return res.sendStatus(403);
 });
+
+// app.post("/webhook", verifyMetaSignature, async (req, res) => {
+//  res.sendStatus(200);
+
+//  // Existing message-processing logic
+// });
+
+
+
+
+// Home route
+// app.get("/", (req, res) => {
+//   res.send("WhatsApp Bot Server is Running!");
+// });
 
 // ===============================
 // WEBHOOK VERIFICATION
@@ -44,54 +136,91 @@ app.get("/webhook", (req, res) => {
   const token = req.query["hub.verify_token"];
   const challenge = req.query["hub.challenge"];
 
-  if (mode === "subscribe" && token === VERIFY_TOKEN) {
-    console.log("WEBHOOK VERIFIED");
-    return res.status(200).send(challenge);
+  const crypto = require("crypto");
+
+});
+
+//================================
+// Call Whatsapp Api
+// ===============================
+
+async function callWhatsAppApi(body) {
+  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      `WhatsApp API error ${response.status}: ${JSON.stringify(data)}`,
+    );
   }
 
-  console.log("WEBHOOK VERIFICATION FAILED");
-  return res.sendStatus(403);
-});
+  return data;
+}
 
 // ===============================
 // SEND WHATSAPP MESSAGE
 // ===============================
 
 async function sendWhatsAppMessage(to, message) {
-  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
-
   try {
-    const response = await fetch(url, {
-      method: "POST",
-
-      headers: {
-        Authorization: `Bearer ${ACCESS_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        to: to,
-        type: "text",
-        text: {
-          body: message,
-        },
-      }),
+    const data = await callWhatsAppApi({
+      messaging_product: "whatsapp",
+      to,
+      type: "text",
+      text: { body: message },
     });
 
-    const data = await response.json();
-
-    console.log("WhatsApp Send Response:");
-    console.log(JSON.stringify(data, null, 2));
-
+    console.log("WhatsApp Send Response:", data);
     return data;
   } catch (error) {
-    console.error("WhatsApp Send Error:");
-    console.error(error.message);
+    console.error("WhatsApp Send Error:", error.message);
+    throw error;
   }
 }
 
+// async function sendWhatsAppMessage(to, message) {
+//   const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
 
+//   try {
+//     const response = await fetch(url, {
+//       method: "POST",
+
+//       headers: {
+//         Authorization: `Bearer ${ACCESS_TOKEN}`,
+//         "Content-Type": "application/json",
+//       },
+
+//       body: JSON.stringify({
+//         messaging_product: "whatsapp",
+//         to: to,
+//         type: "text",
+//         text: {
+//           body: message,
+//         },
+//       }),
+//     });
+
+//     const data = await response.json();
+
+//     console.log("WhatsApp Send Response:");
+//     console.log(JSON.stringify(data, null, 2));
+
+//     return data;
+//   } catch (error) {
+//     console.error("WhatsApp Send Error:");
+//     console.error(error.message);
+//   }
+// }
 
 // ===============================
 // SEND CONFIRMATION BUTTONS
@@ -146,27 +275,16 @@ async function sendConfirmationButtons(to, session) {
     },
   };
 
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-
-      headers: {
-        Authorization: `Bearer ${ACCESS_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-
-      body: JSON.stringify(body),
-    });
-
-    const data = await response.json();
-
-    console.log("Confirmation Buttons Response:");
-    console.log(JSON.stringify(data, null, 2));
-  } catch (error) {
-    console.error("Confirmation Buttons Error:");
-    console.error(error.message);
-  }
+   try {
+ const data = await callWhatsAppApi(body);
+ console.log("Confirmation Buttons Response:", data);
+ return data;
+ } catch (error) {
+ console.error("Confirmation Buttons Error:", error.message);
+ throw error;
+ }
 }
+
 // ===============================
 // MAIN MENU back button
 // ===============================
@@ -248,7 +366,7 @@ async function sendMainMenu(to) {
                 description: "हमसे सीधे संपर्क करें",
               },
               {
-                id: "computer_acadmy",
+                id: "computer_academy",
                 title: "Computer acadmy",
                 description: "Computer courses",
               },
@@ -276,10 +394,14 @@ async function sendMainMenu(to) {
       body: JSON.stringify(body),
     });
 
-    const data = await response.json();
+    // const data = await response.json();
 
     console.log("Main Menu Response:");
     console.log(JSON.stringify(data, null, 2));
+
+    const data = await callWhatsAppApi(body);
+    console.log("Main Menu Response:", data);
+    return data;  
   } catch (error) {
     console.error("Main Menu Error:");
     console.error(error.message);
@@ -287,7 +409,7 @@ async function sendMainMenu(to) {
 }
 
 // ===============================
-// About us
+// About Us
 // ===============================
 
 async function sendAboutUsMenu(to) {
@@ -303,7 +425,7 @@ async function sendAboutUsMenu(to) {
 
       header: {
         type: "text",
-        text: "About US and Join with us on socal media",
+        text: "About Us and Join with us on social media",
       },
 
       body: {
@@ -319,7 +441,7 @@ async function sendAboutUsMenu(to) {
 
         sections: [
           {
-            title: "About us & socal media",
+            title: "About Us & social media",
 
             rows: [
               {
@@ -451,7 +573,7 @@ async function sendComputerCoursesMenu(to) {
               },
               {
                 id: "computer_other",
-                title: "other service",
+                title: "Other Service",
                 description: "अपनी आवश्यक service लिखें",
               },
             ],
@@ -602,107 +724,126 @@ const RESPONSES = {
   // About Us
   whatsapp_group: `👥 *WhatsApp Group*\n\n
     हमारे WhatsApp Group से जुड़ें:\n
-    https://chat.whatsapp.com/GLdxiHXE4TcDVDpCFICm38`,
+    https://chat.whatsapp.com/GLdxiHXE4TcDVDpCFICm38
+    आज ही Dhanlaxmi Computer Academy से जुड़ें।
+📞 संपर्क करें: *7509795279*`,
 
-  website: `🌐 *Website*\n\nSorry, website coming soon.`,
+  website: `🌐 *Website*\n\nSorry, website coming soon.
+  आज ही Dhanlaxmi Computer Academy से जुड़ें।
+  📞 संपर्क करें: *7509795279*`,
 
-  call: `📞 *Contact Us*\n\n+91 7509795279 & 8305137492`,
+  call: `📞 *Contact Us*\n\n+91 7509795279 & 8305137492
+  आज ही Dhanlaxmi Computer Academy से जुड़ें।
+  📞 संपर्क करें: *7509795279*`,
 
   instagram: `📸 *Instagram*\n\n
-    https://www.instagram.com/dhanlaxmi_computer_007k?igsi=MW83cXNjZzA2NHB1cg==`,
+    https://www.instagram.com/dhanlaxmi_computer_007k?igsi=MW83cXNjZzA2NHB1cg==
+    आज ही Dhanlaxmi Computer Academy से जुड़ें।
+📞 संपर्क करें: *7509795279*`,
 
-  email: `📧 *Email*\n\ndhanlaxmimponline@gmail.com`,
+  email: `📧 *Email*\n\ndhanlaxmimponline@gmail.com
+  आज ही Dhanlaxmi Computer Academy से जुड़ें।
+📞 संपर्क करें: *7509795279*`,
 
   other_service: `📝 कृपया बताएं आपको कौन-सी service चाहिए। \n\n
-    अपनी आवश्यक service का नाम लिखें।`,
+    अपनी आवश्यक service का नाम लिखें।
+    आज ही Dhanlaxmi Computer Academy से जुड़ें।
+📞 संपर्क करें: *7509795279*`,
 
   // Computer Courses
 
-  typing: `⌨️ *Typing Course*\n\n  
-    हिंदी और Engish में तेज़ और सही टाइपिंग करना सीखें।
-    अभी शुरू करें और अपनी टाइपिंग की स्पीड बढ़ाएँ! \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>`,
+  typing: `⌨️ *Typing Course*\n\n
+    हिंदी और English में तेज़ और सही Typing सीखें।
+
+    आज ही Dhanlaxmi Computer Academy से जुड़ें।
+    📞 संपर्क करें: *7509795279*`,
 
   basic_computer: `💻 *Basic Computer Course*\n\n
-        कंप्यूटर की Basic Knowledge सीखें और कंप्यूटर का सही तरीके से उपयोग करना जानें।
-        Typing, MS Word, MS Excel, Internet और अन्य जरूरी Computer Skills सीखें।.\n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>`,
+    कंप्यूटर की Basic Knowledge सीखें और कंप्यूटर का सही तरीके से उपयोग करना जानें।
+    Typing, MS Word, MS Excel, Internet और अन्य जरूरी Computer Skills सीखें।.\n\n  आज ही Dhanlaxmi Computer Academy से जुड़ें।
+    📞 संपर्क करें: *7509795279*`,
 
   advance_computer: `💻 *Advance Computer Course*\n\n
     कंप्यूटर की Advanced Knowledge सीखें और अपने Computer Skills को बेहतर बनाएं।
     Advanced Excel, PowerPoint, Internet, Data Management और अन्य जरूरी Advanced Skills सीखें।
-    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं!.`,
+    \n\n     आज ही Dhanlaxmi Computer Academy से जुड़ें।
+    📞 संपर्क करें: *7509795279*.`,
 
   pgdca: `📜 *PGDCA*\n\n
     PGDCA (Post Graduate Diploma in Computer Applications) का Complete Course सीखें और अपने Computer Skills को Professional Level तक बढ़ाएं।
-    Programming, Database, MS Office, Internet और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
+    Programming, Database, MS Office, Internet और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। \n\n आज ही Dhanlaxmi Computer Academy से जुड़ें।
+📞 संपर्क करें: *7509795279*.`,
 
   dca: `📜 *DCA*\n\n
      DCA (Diploma in Computer Applications) का Complete Course सीखें और अपने Computer Skills को मजबूत बनाएं।
     MS Word, MS Excel, PowerPoint, Internet, Typing और अन्य जरूरी Computer Applications का ज्ञान प्राप्त करें। 
-    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
+    \n\n आज ही Dhanlaxmi Computer Academy से जुड़ें।
+📞 संपर्क करें: *7509795279*.`,
 
   mp_online_work: `🖥️ *MP Online Work Course*\n\n
      MP Online की विभिन्न Online Services और Digital Services का उपयोग करना सीखें।
     Online Form, Certificate, Application, Payment और अन्य जरूरी Online Services की जानकारी प्राप्त करें।
-    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
+    \n\n आज ही Dhanlaxmi Computer Academy से जुड़ें।
+📞 संपर्क करें: *7509795279*.`,
 
   ms_office: `📑 *MS Office Course*\n\n
     MS Office के जरूरी Applications को आसान तरीके से सीखें और अपने Computer Skills को बेहतर बनाएं।
     MS Word, MS Excel, MS PowerPoint, MS Access और अन्य Office Tools का Practical ज्ञान
-    \n\n आज ही धनलक्ष्मी कंप्यूटर अकादमी से जुड़ें और अपने कंप्यूटर कौशल को बेहतर बनाएं! \n <b>7509795279<b>.`,
+    \n\n आज ही Dhanlaxmi Computer Academy से जुड़ें।
+📞 संपर्क करें: *7509795279*.`,
 
   // MP Online Services
 
   pan_card: `🪪 *PAN Card*\n\n
     1. New pan \n
-    2. conrrection pan card\n
-    pan card se jo bhi related problem ho to contact kre \n <b>7509795279<b> `,
+    2. correction pan card\n
+    pan card se jo bhi related problem ho to contact kre \n *7509795279* `,
 
   ayushman: `🏥 *Ayushman Card*\n\n
-    New apply, update or adhik info ya issue ke liye contact kre. \n <b>7509795279<b>`,
+    New apply, update or adhik info ya issue ke liye contact kre. \n *7509795279*`,
 
   samagra: `🆔 *Samagra ID*\n\n
-    Samgra se related koi bhi issue Contact us \n <b>7509795279<b>.`,
+    Samagra se related koi bhi issue Contact us \n *7509795279*.`,
 
   income_certificate: `📄 *Income Certificate*\n\n
-    immediatly apply krway only 200 repey me more info follow & contact us \n <b>7509795279<b>.`,
+    immediately apply krway only 200 rupees me more info follow & contact us \n *7509795279*.`,
 
   caste_certificate: `📄 *Caste Certificate*\n\n
-    only 750 rupey/- me more info follow & contact us \n <b>7509795279<b>`,
+    only 750 rupey/- me more info follow & contact us \n *7509795279*`,
 
   domicile: `📄 *Domicile Certificate*\n\n
-    immediatly apply krway only 200 repey me more info follow & contact us \n <b>7509795279<b>`,
+    immediately apply krway only 200 rupees me more info follow & contact us \n *7509795279*`,
 
   scholarship: `🎓 *Scholarship*\n\n
-    scholar form fill krway \n <b>7509795279<b>.`,
+    scholar form fill krway \n *7509795279*.`,
 
   online_forms: `📝 *Online Forms*\n\n
-    Any Government form fill krway \n <b>7509795279<b>.`,
+    Any Government form fill krway \n *7509795279*.`,
 
   bill_payment: `💳 *Bill Payment*\n\n
-    https://billing.mpez.co.in/ Check kre \n <b>7509795279<b>.`,
+    https://billing.mpez.co.in/ Check kre \n *7509795279*.`,
 };
-
 
 const SERVICE_NAMES = {
-  typing: "Typing",
-  basic_computer: "Basic Computer",
-  advance_computer: "Advance Computer",
-  pgdca: "PGDCA",
-  dca: "DCA",
-  mp_online_work: "MP Online Work",
-  ms_office: "MS Office",
+ typing: "Typing",
+ basic_computer: "Basic Computer",
+ advance_computer: "Advance Computer",
+ pgdca: "PGDCA",
+ dca: "DCA",
+ mp_online_work: "MP Online Work",
+ ms_office: "MS Office",
 
-  pan_card: "PAN Card",
-  ayushman: "Ayushman",
-  samagra: "Samagra",
-  income_certificate: "Income Certificate",
-  caste_certificate: "Caste Certificate",
-  domicile_certificate: "Domicile Certificate",
-  scholarship: "Scholarship",
-  online_forms: "Online forms",
-  bill_payment: "Bill payment",
-  mp_other: "Other"
+ pan_card: "PAN Card",
+ ayushman: "Ayushman Card",
+ samagra: "Samagra ID",
+ income_certificate: "Income Certificate",
+ caste_certificate: "Caste Certificate",
+ domicile: "Domicile Certificate",
+ scholarship: "Scholarship",
+ online_forms: "Online Forms",
+ bill_payment: "Bill Payment",
 };
+
 
 // ===============================
 // RECEIVE WHATSAPP MESSAGE
@@ -713,370 +854,828 @@ const processedMessages = new Set();
 
 const userSessions = new Map();
 
-app.post("/webhook", async (req, res) => {
-  console.log("WhatsApp Webhook Data:");
-  console.log(JSON.stringify(req.body, null, 2));
+    // ===============================
+    // SESSION EXPIRY CHECK
+    // ===============================
 
-  // Meta ko turant response
-  res.sendStatus(200);
+    const SESSION_EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
 
-  try {
-    const entry = req.body.entry?.[0];
-    const change = entry?.changes?.[0];
-    const value = change?.value;
-
-    if (change?.field !== "messages") {
-      return;
+    function isSessionExpired(session) {
+    if (!session?.updatedAt) return true;
+      return Date.now() - session.updatedAt > SESSION_EXPIRY_MS;
     }
 
-    const message = value?.messages?.[0];
-
-    // Status events जैसे sent/delivered/read को ignore करें
-    if (!message) {
-      console.log("No user message found. Status/event ignored.");
-      return;
-    }
-
-    // Message ID से duplicate रोकें
-    const messageId = message.id;
-
-    if (processedMessages.has(messageId)) {
-      console.log("Duplicate message ignored:", messageId);
-      return;
-    }
-
-    processedMessages.add(messageId);
-
-    // Memory को बहुत बड़ा होने से रोकें
-    if (processedMessages.size > 1000) {
-      const firstId = processedMessages.values().next().value;
-      processedMessages.delete(firstId);
-    }
+// app.post("/webhook", verifyMetaSignature, async (req, res)  => {
 
-    const from = message.from;
+//   console.log("WhatsApp Webhook Data:");
+//   console.log(JSON.stringify(req.body, null, 2));
 
-    let userMessage = "";
+//   // Meta ko turant response
+//   res.sendStatus(200);
 
-    if (message.type === "text") {
-      userMessage = message.text?.body?.trim().toLowerCase() || "";
-    } else if (message.type === "interactive") {
-      if (message.interactive?.type === "list_reply") {
-        userMessage = message.interactive.list_reply.id;
-      } else if (message.interactive?.type === "button_reply") {
-        userMessage = message.interactive.button_reply.id;
-      } else {
-        console.log("Unsupported interactive message");
-        return;
-      }
-    } else {
-      console.log("Message type:", message.type);
-      return;
-    }
+//   try {
+//     const entry = req.body.entry?.[0];
+//     const change = entry?.changes?.[0];
+//     const value = change?.value;
 
-    console.log("User Message:", userMessage);
-    console.log("From:", from);
+//     if (change?.field !== "messages") {
+//       return;
+//     }
 
-    // =========================
-    // GLOBAL MAIN MENU
-    // =========================
+//     const message = value?.messages?.[0];
 
-    if (
-      userMessage === "main_menu" ||
-      ["hi", "hello", "hii", "hey", "menu", "3"].includes(userMessage)
-    ) {
-      // पुराना session हटाएँ
-      userSessions.delete(from);
+//     // Status events जैसे sent/delivered/read को ignore करें
+//     if (!message) {
+//       console.log("No user message found. Status/event ignored.");
+//       return;
+//     }
 
-      await sendMainMenu(from);
-      return;
-    }
+//     // if (status) {
+//     //   console.log("Message Status:", status.status, status.id);
+//     //   // Database mein status update kar sakte hain
+//     // }
 
-    // =========================
-    // SESSION FLOW - NAME
-    // =========================
 
-    const session = userSessions.get(from);
+//     // Message ID से duplicate रोकें
+//     const messageId = message.id;
 
-    // =========================
-    // BACK SYSTEM
-    // =========================
+//     if (processedMessages.has(messageId)) {
+//       console.log("Duplicate message ignored:", messageId);
+//       return;
+//     }
 
-    if (userMessage === "back" || userMessage === "2") {
+//     processedMessages.add(messageId);
 
-      // Custom Service step पर Back → उसी Category का Menu
-      if (session?.step === "waiting_for_custom_service") {
-        const category = session.category;
+//     // Memory को बहुत बड़ा होने से रोकें
+//     if (processedMessages.size > 1000) {
+//       const firstId = processedMessages.values().next().value;
+//       processedMessages.delete(firstId);
+//     }
 
-        userSessions.delete(from);
+//     const from = message.from;
 
-        if (category === "computer_academy") {
-          await sendComputerCoursesMenu(from);
-        } else if (category === "mp_online") {
-          await sendMPOnlineMenu(from);
-        }
+//     let userMessage = "";
 
-        return;
-      }
+//     if (message.type === "text") {
+//       let userMessage = "";
+//       let rawUserMessage = "";
 
-      // Name step पर Back → Computer Academy Menu
-      if (session?.step === "waiting_for_name") {
-        const category = session.category;
+//       if (message.type === "text") {
+//         rawUserMessage = message.text?.body?.trim() || "";
+//         userMessage = rawUserMessage.toLowerCase();
+//       }
+//     } else if (message.type === "interactive") {
 
-        userSessions.delete(from);
-
-        if (category === "computer_academy") {
-          await sendComputerCoursesMenu(from);
-        } else if (category === "mp_online") {
-          await sendMPOnlineMenu(from);
-        }
+//       if (message.interactive?.type === "list_reply") {
+//         userMessage = message.interactive.list_reply.id;
 
-        return;
-      }
+//       } else if (message.interactive?.type === "button_reply") {
+//         userMessage = message.interactive.button_reply.id;
 
-      // Address step पर Back → Name दोबारा पूछें
-      if (session?.step === "waiting_for_address") {
-        session.name = "";
-        session.step = "waiting_for_name";
+//       } else {
+//         console.log("Unsupported interactive message");
+//         return;
+//       }
+//     } else {
+//       console.log("Message type:", message.type);
+//       return;
+//     }
 
-        userSessions.set(from, session);
+//     console.log("User Message:", userMessage);
+//     console.log("From:", from);
 
-        await sendWhatsAppMessage(from, "👤 कृपया अपना पूरा नाम दोबारा लिखें।");
+//     // =========================
+//     // GLOBAL MAIN MENU
+//     // =========================
 
-        return;
-      }
+//     if (
+//       userMessage === "main_menu" ||
+//       ["hi", "hello", "hii", "hey", "menu", "3"].includes(userMessage)
+//     ) {
+//       // पुराना session हटाएँ
+//       userSessions.delete(from);
 
-      // Confirmation पर Back → Address दोबारा पूछें
-      if (session?.step === "waiting_for_confirmation") {
-        session.address = "";
-        session.step = "waiting_for_address";
+//       await sendMainMenu(from);
+//       return;
+//     }
 
-        userSessions.set(from, session);
+//     // =========================
+//     // SESSION FLOW - NAME
+//     // =========================
 
-        await sendWhatsAppMessage(from, "📍 कृपया अपना Address दोबारा लिखें।");
+//     const session = userSessions.get(from);
 
-        return;
-      }
-    }
+//     // Session expiry check
+//     if (session && isSessionExpired(session)) {
+//       userSessions.delete(from);
 
-    // =========================
-    // SESSION FLOW - CUSTOM SERVICE
-    // =========================
+//       await sendResponseWithMainMenu(
+//       from,
+//       "⏰ आपका पुराना form session समाप्त हो गया है। कृपया menu से फिर शुरू करें।"
+//       );
+//       return;
+//     }
+
 
-    if (session?.step === "waiting_for_custom_service") {
-      session.service = userMessage;
-      session.step = "waiting_for_name";
+//     // =========================
+//     // BACK SYSTEM
+//     // =========================
+
+//     if (userMessage === "back" || userMessage === "2") {
+//       // Custom Service step पर Back → उसी Category का Menu
+//       if (session?.step === "waiting_for_custom_service") {
+//         const category = session.category;
 
-      userSessions.set(from, session);
-
-      await sendWhatsAppMessage(
-        from,
-        "👤 कृपया अपना पूरा नाम लिखें।"
-      );
-
-      return;
-    }
-
-    if (session?.step === "waiting_for_name") {
-      session.name = userMessage;
-      session.step = "waiting_for_address";
-
-      userSessions.set(from, session);
-
-      await sendWhatsAppMessage(from, "📍 कृपया अपना पूरा Address लिखें।");
-
-      return;
-    }
-
-    // =========================
-    // SESSION FLOW - ADDRESS
-    // =========================
-
-    if (session?.step === "waiting_for_address") {
-      session.address = userMessage;
-      session.step = "waiting_for_confirmation";
-
-      userSessions.set(from, session);
-
-      await sendConfirmationButtons(from, session);
-
-      return;
-    }
-
-    // =========================
-    // SESSION FLOW - CONFIRM
-    // =========================
-
-    if (
-      session?.step === "waiting_for_confirmation" &&
-      ["confirm_application", "confirm", "1"].includes(userMessage)
-    ) {
-      try {
-        await db.execute(
-          `INSERT INTO applications
-      (whatsapp_number, name, address, category, service, status)
-      VALUES (?, ?, ?, ?, ?, ?)`,
-          [
-            from,
-            session.name,
-            session.address,
-            session.category,
-            session.service,
-            "pending",
-          ],
-        );
-
-        // Database save होने के बाद session हटाएँ
-        userSessions.delete(from);
-
-        await sendResponseWithMainMenu(
-          from,
-          `✅ आपकी जानकारी सफलतापूर्वक submit हो गई।
-
-          📚 Service: ${session.service}
-          👤 Name: ${session.name}
-          📍 Address: ${session.address}
-
-          📌 Status: Pending`,
-        );
-
-        return;
-      } catch (error) {
-          console.error("❌ DATABASE INSERT ERROR FULL:");
-          console.error("Message:", error.message);
-          console.error("Code:", error.code);
-          console.error("SQL State:", error.sqlState);
-          console.error("SQL Message:", error.sqlMessage);
-          console.error(error);
-
-          await sendResponseWithMainMenu(
-          from,
-          "❌ आपकी जानकारी save नहीं हो सकी। कृपया बाद में दोबारा प्रयास करें।",
-        );
-
-        return;
-      }
-    }
-
-    // =========================
-    // MAIN MENU
-    // =========================
-
-    // 👇 YAHAN SE NAYA BLOCK SHURU (purana "let reply;" wala pura hissa yahan se replace hoga)
-    if (
-      userMessage === "main_menu" ||
-      ["hi", "hello", "hii", "hey", "menu"].includes(userMessage)
-    ) {
-      await sendMainMenu(from);
-      return;
-    } else if (userMessage === "about_us") {
-      await sendAboutUsMenu(from);
-      return;
-    } else if (userMessage === "computer_acadmy") {
-      await sendComputerCoursesMenu(from);
-      return;
-    } else if (
-      [
-        "typing",
-        "basic_computer",
-        "advance_computer",
-        "pgdca",
-        "dca",
-        "mp_online_work",
-        "ms_office",
-      ].includes(userMessage)
-    ) {
-      userSessions.set(from, {
-        category: "computer_academy",
-        service: SERVICE_NAMES[userMessage],
-        step: "waiting_for_name",
-      });
-
-      await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
-
-      return;
-    }
-
-    else if (userMessage === "computer_other") {
-
-      userSessions.set(from, {
-        category: "computer_academy",
-        service: "",
-        step: "waiting_for_custom_service",
-      });
-
-      await sendWhatsAppMessage(
-        from,
-        "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी Computer Academy service चाहिए।"
-     );
-
-      return;
-    }
-    
-    else if (userMessage === "mp_online") {
-      await sendMPOnlineMenu(from);
-      return;
-
-          // 👇 MP ONLINE NORMAL SERVICES
-    } else if (
-      [
-        "pan_card",
-        "ayushman",
-        "samagra",
-        "income_certificate",
-        "caste_certificate",
-        "domicile",
-        "scholarship",
-        "online_forms",
-        "bill_payment",
-        "mp_other"
-      ].includes(userMessage)
-    ) {
-      userSessions.set(from, {
-        category: "mp_online",
-        service: SERVICE_NAMES[userMessage],
-        step: "waiting_for_name",
-      });
-
-      await sendWhatsAppMessage(
-        from,
-        "📝 कृपया अपना पूरा नाम लिखें।"
-      );
-
-      return;
-
-    //  MP ONLINE OTHER यहीं
-    } else if (userMessage === "mp_other") {
-
-      userSessions.set(from, {
-        category: "mp_online",
-        service: "",
-        step: "waiting_for_custom_service",
-      });
-
-      await sendWhatsAppMessage(
-        from,
-        "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी MP Online service चाहिए।"
-      );
-
-      return;
-
-    } else if (RESPONSES[userMessage]) {
-      await sendResponseWithMainMenu(from, RESPONSES[userMessage]);
-      return;
-    } else {
-      await sendResponseWithMainMenu(
-        from,
-        "❌ यह option उपलब्ध नहीं है।\n\nMain Menu के लिए नीचे बटन दबाएं।",
-      );
-      return;
-    }
-
-    // YAHAN TAK NAYA BLOCK KHATAM
-  } catch (error) {
-    console.error("Webhook Processing Error:");
-    console.error(error);
-  }
+//         userSessions.delete(from);
+
+//         if (category === "computer_academy") {
+//           await sendComputerCoursesMenu(from);
+//         } else if (category === "mp_online") {
+//           await sendMPOnlineMenu(from);
+//         }
+
+//         return;
+//       }
+
+//       // Name step पर Back → Computer Academy Menu
+//       if (session?.step === "waiting_for_name") {
+//         const category = session.category;
+
+//         userSessions.delete(from);
+
+//         if (category === "computer_academy") {
+//           await sendComputerCoursesMenu(from);
+//         } else if (category === "mp_online") {
+//           await sendMPOnlineMenu(from);
+//         }
+
+//         return;
+//       }
+
+//       // Address step पर Back → Name दोबारा पूछें
+//       if (session?.step === "waiting_for_address") {
+//         session.name = "";
+//         session.step = "waiting_for_name";
+
+//         userSessions.set(from, session);
+
+//         await sendWhatsAppMessage(from, "👤 कृपया अपना पूरा नाम दोबारा लिखें।");
+
+//         return;
+//       }
+
+//       // Confirmation पर Back → Address दोबारा पूछें
+//       if (session?.step === "waiting_for_confirmation") {
+//         session.address = "";
+//         session.step = "waiting_for_address";
+
+//         userSessions.set(from, session);
+
+//         await sendWhatsAppMessage(from, "📍 कृपया अपना Address दोबारा लिखें।");
+
+//         return;
+//       }
+//     }
+
+//     // =========================
+//     // SESSION FLOW - CUSTOM SERVICE
+//     // =========================
+
+//     if (session?.step === "waiting_for_custom_service") {
+//       const service = rawUserMessage.trim();
+
+//       if (service.length < 3) {
+//         await sendWhatsAppMessage(
+//           from,
+//           "❌ कृपया अपनी आवश्यक service का नाम सही तरीके से लिखें।",
+//         );
+//         return;
+//       }
+
+//       session.service = service;
+//       session.step = "waiting_for_name";
+//       session.updatedAt = Date.now();
+//       userSessions.set(from, session);
+
+//       await sendWhatsAppMessage(from, "👤 कृपया अपना पूरा नाम लिखें।");
+//       return;
+//     }
+
+//     //======================
+//     // SESION FLOW - NAME
+//     //======================
+
+//     if (session?.step === "waiting_for_name") {
+//       const name = rawUserMessage.trim();
+
+//       if (name.length < 2) {
+//         await sendWhatsAppMessage(
+//           from,
+//           "❌ कृपया कम से कम 2 अक्षरों का सही नाम लिखें।",
+//         );
+//         return;
+//       }
+
+//       session.name = name;
+//       session.step = "waiting_for_address";
+//       session.updatedAt = Date.now();
+//       userSessions.set(from, session);
+
+//       await sendWhatsAppMessage(from, "📍 कृपया अपना पूरा Address लिखें।");
+//       return;
+//     }
+
+//     // =========================
+//     // SESSION FLOW - ADDRESS
+//     // =========================
+
+//     if (session?.step === "waiting_for_address") {
+//       const address = rawUserMessage.trim();
+
+//       if (address.length < 10) {
+//         await sendWhatsAppMessage(
+//           from,
+//           "❌ कृपया अपना पूरा और सही Address लिखें (कम से कम 10 अक्षर)।",
+//         );
+//         return;
+//       }
+
+//       session.address = address;
+//       session.step = "waiting_for_confirmation";
+//       session.updatedAt = Date.now();
+//       userSessions.set(from, session);
+
+//       await sendConfirmationButtons(from, session);
+//       return;
+//     }
+
+//     // =========================
+//     // SESSION FLOW - CONFIRM
+//     // =========================
+
+//     if (
+//       session?.step === "waiting_for_confirmation" &&
+//       ["confirm_application", "confirm", "1"].includes(userMessage)
+//     ) {
+//       try {
+//         const [result] = await db.execute(
+//         `INSERT INTO applications 
+//         (whatsapp_number, name, address, category, service, message_id) 
+//         VALUES (?, ?, ?, ?, ?, ?)`,
+//         [from, 
+//           session.name, 
+//           session.address, 
+//           session.category, 
+//           session.service, 
+//           messageId
+//         ]
+//       );
+
+
+//         // Database save होने के बाद session हटाएँ
+//         userSessions.delete(from);
+
+//         await sendResponseWithMainMenu(
+//           from,
+//           `✅ आपकी जानकारी सफलतापूर्वक submit हो गई।
+
+//           📚 Service: ${session.service}
+//           👤 Name: ${session.name}
+//           📍 Address: ${session.address}
+
+//           📌 Status: Pending`,
+//         );
+
+//         return;
+//       } catch (error) {
+//         console.error("❌ DATABASE INSERT ERROR FULL:");
+//         console.error("Message:", error.message);
+//         console.error("Code:", error.code);
+//         console.error("SQL State:", error.sqlState);
+//         console.error("SQL Message:", error.sqlMessage);
+//         console.error(error);
+
+//         await sendResponseWithMainMenu(
+//           from,
+//           "❌ आपकी जानकारी save नहीं हो सकी। कृपया बाद में दोबारा प्रयास करें।",
+//         );
+
+//         return;
+//       }
+//     }
+
+//     // =========================
+//     // MAIN MENU
+//     // =========================
+
+//     // 👇 YAHAN SE NAYA BLOCK SHURU (purana "let reply;" wala pura hissa yahan se replace hoga)
+//     else if (userMessage === "about_us") {
+//       await sendAboutUsMenu(from);
+//       return;
+//     } else if (userMessage === "computer_academy") {
+//       await sendComputerCoursesMenu(from);
+//       return;
+//     } else if (
+//       [
+//         "typing",
+//         "basic_computer",
+//         "advance_computer",
+//         "pgdca",
+//         "dca",
+//         "mp_online_work",
+//         "ms_office",
+//       ].includes(userMessage)
+//     ) {
+//       userSessions.set(from, {
+//         category: "computer_academy",
+//         service: SERVICE_NAMES[userMessage],
+//         step: "waiting_for_name",
+//       });
+
+//       await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
+
+//       return;
+//     } else if (userMessage === "computer_other") {
+//       userSessions.set(from, {
+//         category: "computer_academy",
+//         service: "",
+//         step: "waiting_for_custom_service",
+//       });
+
+//       await sendWhatsAppMessage(
+//         from,
+//         "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी Computer Academy service चाहिए।",
+//       );
+
+//       return;
+//     } else if (userMessage === "mp_online") {
+//       await sendMPOnlineMenu(from);
+//       return;
+//     }
+
+//     //  MP ONLINE OTHER यहीं
+//     else if (userMessage === "mp_other") {
+//       userSessions.set(from, {
+//         category: "mp_online",
+//         service: "",
+//         step: "waiting_for_custom_service",
+//       });
+
+//       await sendWhatsAppMessage(
+//         from,
+//         "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी MP Online service चाहिए।",
+//       );
+
+//       return;
+
+//       // 👇 MP ONLINE NORMAL SERVICES
+//     } else if (
+//       [
+//         "pan_card",
+//         "ayushman",
+//         "samagra",
+//         "income_certificate",
+//         "caste_certificate",
+//         "domicile",
+//         "scholarship",
+//         "online_forms",
+//         "bill_payment",
+//       ].includes(userMessage)
+//     ) {
+//       userSessions.set(from, {
+//         category: "mp_online",
+//         service: SERVICE_NAMES[userMessage],
+//         step: "waiting_for_name",
+//       });
+
+//       await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
+
+//       return;
+//     } else if (RESPONSES[userMessage]) {
+//       await sendResponseWithMainMenu(from, RESPONSES[userMessage]);
+//       return;
+//     } else {
+//       await sendResponseWithMainMenu(
+//         from,
+//         "❌ यह option उपलब्ध नहीं है।\n\nMain Menu के लिए नीचे बटन दबाएं।",
+//       );
+//       return;
+//     }
+
+//     // YAHAN TAK NAYA BLOCK KHATAM
+//   } catch (error) {
+//     console.error("Webhook Processing Error:");
+//     console.error(error);
+//   }
+// });
+
+
+app.post("/webhook", verifyMetaSignature, async (req, res) => {
+ console.log("Webhook POST Request Received");
+ console.log("Body:", JSON.stringify(req.body, null, 2));
+
+ try {
+ const body = req.body;
+
+ if (body.object === "whatsapp_business_account") {
+ for (const entry of body.entry) {
+ const value = entry.changes?.[0]?.value;
+
+ if (!value) continue;
+
+ const messages = value.messages;
+ const statuses = value.statuses;
+
+ // Status updates handle karein
+ if (statuses) {
+ for (const status of statuses) {
+ console.log("Message Status:", status.status, status.id);
+ // Database mein status update logic yahan add kar sakte hain
+ }
+ }
+
+ // Messages handle karein
+ if (messages) {
+ for (const message of messages) {
+ const from = message.from;
+ const messageId = message.id;
+ const timestamp = message.timestamp;
+
+ // Duplicate message check
+ if (processedMessages.has(messageId)) {
+ console.log("Duplicate message ignored:", messageId);
+ continue;
+ }
+
+ processedMessages.add(messageId);
+
+ // Session expiry check
+ const session = userSessions.get(from);
+ if (session && isSessionExpired(session)) {
+ userSessions.delete(from);
+ await sendResponseWithMainMenu(
+ from,
+ "⏰ आपका पुराना form session समाप्त हो गया है। कृपया menu से फिर शुरू करें।"
+ );
+ continue;
+ }
+
+let userMessage = "";
+let rawUserMessage = "";
+
+if (message.type === "text") {
+ rawUserMessage = message.text?.body?.trim() || "";
+ userMessage = rawUserMessage.toLowerCase();
+
+} else if (message.type === "interactive") {
+ if (message.interactive?.type === "list_reply") {
+ userMessage = message.interactive.list_reply.id;
+
+ } else if (message.interactive?.type === "button_reply") {
+ userMessage = message.interactive.button_reply.id;
+
+ } else {
+ console.log("Unsupported interactive message");
+ return;
+ }
+
+} else {
+ console.log("Unsupported message type:", message.type);
+ return;
+}
+
+
+ // ===============================
+ // MESSAGE HANDLING LOGIC
+ // ===============================
+
+ // Main menu / greetings
+ if (
+ userMessage === "main_menu" ||
+ ["hi", "hello", "hii", "hey", "menu", "3"].includes(userMessage)
+ ) {
+ userSessions.delete(from);
+ await sendMainMenu(from);
+ continue;
+ }
+
+ // Confirm application
+ if (userMessage === "confirm_application") {
+ if (!session?.name || !session?.address || !session?.service) {
+ userSessions.delete(from);
+
+ await sendResponseWithMainMenu(
+ from,
+ "❌ जानकारी अधूरी है। कृपया Menu से दोबारा शुरू करें।"
+ );
+ continue;
+ }
+
+ try {
+ await db.execute(
+ `INSERT INTO applications 
+ (whatsapp_number, name, address, category, service, message_id) 
+ VALUES (?, ?, ?, ?, ?, ?)`,
+ [
+ from,
+ session.name,
+ session.address,
+ session.category,
+ session.service,
+ messageId,
+ ]
+ );
+
+ console.log("Application inserted successfully");
+
+ userSessions.delete(from);
+
+ await sendResponseWithMainMenu(
+ from,
+ "✅ आपका आवेदन सफलतापूर्वक जमा हो गया है। हम जल्द ही आपसे संपर्क करेंगे।"
+ );
+ } catch (error) {
+ console.error("Database Insert Error:", error);
+
+ await sendResponseWithMainMenu(
+ from,
+ "❌ सर्वर त्रुटि। कृपया कुछ देर बाद पुनः प्रयास करें।"
+ );
+ }
+
+ continue;
+ }
+
+ // Back button
+ if (userMessage === "back") {
+ if (session?.step === "waiting_for_address") {
+ session.step = "waiting_for_name";
+ session.updatedAt = Date.now();
+ userSessions.set(from, session);
+
+ await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
+ continue;
+ }
+
+ if (session?.step === "waiting_for_name") {
+ userSessions.delete(from);
+
+ if (session?.category === "mp_online") {
+ await sendMPOnlineMenu(from);
+ } else if (session?.category === "computer_academy") {
+ await sendComputerCoursesMenu(from);
+ } else {
+ await sendMainMenu(from);
+ }
+ continue;
+ }
+
+ continue;
+ }
+
+ // Main menu button
+ if (userMessage === "main_menu") {
+ userSessions.delete(from);
+ await sendMainMenu(from);
+ continue;
+ }
+
+ // About us
+ if (userMessage === "about_us") {
+ await sendAboutUsMenu(from);
+ continue;
+ }
+
+ // Computer academy
+ if (userMessage === "computer_academy") {
+ userSessions.set(from, {
+ category: "computer_academy",
+ step: "waiting_for_selection",
+ updatedAt: Date.now(),
+ });
+
+ await sendComputerCoursesMenu(from);
+ continue;
+ }
+
+ // MP Online
+ if (userMessage === "mp_online") {
+ userSessions.set(from, {
+ category: "mp_online",
+ step: "waiting_for_selection",
+ updatedAt: Date.now(),
+ });
+
+ await sendMPOnlineMenu(from);
+ continue;
+ }
+
+ // MP Other (custom service)
+ if (userMessage === "mp_other") {
+ userSessions.set(from, {
+ category: "mp_online",
+ service: "",
+ step: "waiting_for_custom_service",
+ updatedAt: Date.now(),
+ });
+
+ await sendWhatsAppMessage(
+ from,
+ "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी MP Online service चाहिए।"
+ );
+ continue;
+ }
+
+ // MP Online services
+ if (
+ [
+ "pan_card",
+ "ayushman",
+ "samagra",
+ "income_certificate",
+ "caste_certificate",
+ "domicile",
+ "scholarship",
+ "online_forms",
+ "bill_payment",
+ ].includes(userMessage)
+ ) {
+ userSessions.set(from, {
+ category: "mp_online",
+ service: SERVICE_NAMES[userMessage],
+ step: "waiting_for_name",
+ createdAt: Date.now(),
+ updatedAt: Date.now(),
+ });
+
+ await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
+ continue;
+ }
+
+ // Computer courses
+ if (
+ [
+ "typing",
+ "basic_computer",
+ "advance_computer",
+ "pgdca",
+ "dca",
+ "mp_online_work",
+ "ms_office",
+ ].includes(userMessage)
+ ) {
+ const courseInfo = COURSE_RESPONSES[userMessage];
+
+ if (courseInfo) {
+ await sendWhatsAppMessage(from, courseInfo);
+
+ userSessions.set(from, {
+ category: "computer_academy",
+ service: SERVICE_NAMES[userMessage],
+ step: "waiting_for_name",
+ updatedAt: Date.now(),
+ });
+
+ await sendWhatsAppMessage(
+ from,
+ "📝 कृपया अपना पूरा नाम लिखें।"
+ );
+ continue;
+ }
+ }
+
+ // Computer other
+ if (userMessage === "computer_other") {
+ userSessions.set(from, {
+ category: "computer_academy",
+ service: "",
+ step: "waiting_for_custom_service",
+ createdAt: Date.now(),
+ updatedAt: Date.now(),
+ });
+
+ await sendWhatsAppMessage(
+ from,
+ "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सा computer course चाहिए।"
+ );
+ return;
+ }
+
+ if (userMessage === "mp_other") {
+ userSessions.set(from, {
+ category: "mp_online",
+ service: "",
+ step: "waiting_for_custom_service",
+ createdAt: Date.now(),
+ updatedAt: Date.now(),
+ });
+
+ await sendWhatsAppMessage(
+ from,
+ "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी MP Online service चाहिए।",
+ );
+
+ return;
+}
+
+ // About us sub-menus
+ if (
+ [
+ "whatsapp_group",
+ "website",
+ "call",
+ "instagram",
+ "email",
+ ].includes(userMessage)
+ ) {
+ const response = ABOUT_RESPONSES[userMessage];
+
+ if (response) {
+ await sendWhatsAppMessage(from, response);
+ continue;
+ }
+ }
+
+ // Session-based flows
+ if (session?.step === "waiting_for_custom_service") {
+ const service = rawUserMessage.trim();
+
+ if (service.length < 3) {
+ await sendWhatsAppMessage(
+ from,
+ "❌ कृपया अपनी आवश्यक service का नाम सही तरीके से लिखें।"
+ );
+ continue;
+ }
+
+ session.service = service;
+ session.step = "waiting_for_name";
+ session.updatedAt = Date.now();
+ userSessions.set(from, session);
+
+ await sendWhatsAppMessage(from, "👤 कृपया अपना पूरा नाम लिखें।");
+ continue;
+ }
+
+ if (session?.step === "waiting_for_name") {
+ const name = rawUserMessage.trim();
+
+ if (name.length < 2) {
+ await sendWhatsAppMessage(
+ from,
+ "❌ कृपया कम से कम 2 अक्षरों का सही नाम लिखें।"
+ );
+ continue;
+ }
+
+ session.name = name;
+ session.step = "waiting_for_address";
+ session.updatedAt = Date.now();
+ userSessions.set(from, session);
+
+ await sendWhatsAppMessage(from, "📍 कृपया अपना पूरा Address लिखें।");
+ continue;
+ }
+
+ if (session?.step === "waiting_for_address") {
+ const address = rawUserMessage.trim();
+
+ if (address.length < 10) {
+ await sendWhatsAppMessage(
+ from,
+ "❌ कृपया अपना पूरा और सही Address लिखें (कम से कम 10 अक्षर)।"
+ );
+ continue;
+ }
+
+ session.address = address;
+ session.step = "waiting_for_confirmation";
+ session.updatedAt = Date.now();
+ userSessions.set(from, session);
+
+ await sendConfirmationButtons(from, session);
+ continue;
+ }
+
+ // Default response
+ await sendResponseWithMainMenu(
+ from,
+ "❓ मैं समझ नहीं पाया। कृपया menu से अपनी service चुनें या 'menu' type करें।"
+ );
+ }
+ }
+ }
+
+ res.sendStatus(200);
+ } else {
+ res.sendStatus(404);
+ }
+ } catch (error) {
+ console.error("Webhook Error:", error);
+ res.sendStatus(500);
+ }
 });
+
 
 // ===============================
 // DATABASE CONNECTION TEST
