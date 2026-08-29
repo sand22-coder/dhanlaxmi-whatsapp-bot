@@ -13,6 +13,16 @@ const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
 const APP_SECRET = process.env.APP_SECRET;
 
+if (!APP_SECRET) {
+  throw new Error("APP_SECRET environment variable is missing");
+}
+
+if (!process.env.APP_SECRET) {
+ console.error("APP_SECRET missing");
+ process.exit(1);
+}
+
+
 const GRAPH_API_VERSION = "v26.0";
 const SESSION_EXPIRY_MS = 30 * 60 * 1000;
 
@@ -127,6 +137,12 @@ const MP_ONLINE_SERVICE_IDS = [
 ========================= */
 
 function verifyMetaSignature(req, res, next) {
+
+  if (!APP_SECRET) {
+    console.error("APP_SECRET is missing");
+    return res.sendStatus(500);
+  }
+  
   const signature = req.get("x-hub-signature-256");
 
   if (!signature || !req.rawBody) {
