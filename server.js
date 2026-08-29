@@ -941,9 +941,14 @@ app.post("/webhook", async (req, res) => {
 
         return;
       } catch (error) {
-        console.error("Database Insert Error:", error.message);
+          console.error("❌ DATABASE INSERT ERROR FULL:");
+          console.error("Message:", error.message);
+          console.error("Code:", error.code);
+          console.error("SQL State:", error.sqlState);
+          console.error("SQL Message:", error.sqlMessage);
+          console.error(error);
 
-        await sendResponseWithMainMenu(
+          await sendResponseWithMainMenu(
           from,
           "❌ आपकी जानकारी save नहीं हो सकी। कृपया बाद में दोबारा प्रयास करें।",
         );
