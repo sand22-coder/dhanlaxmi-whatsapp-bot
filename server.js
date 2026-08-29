@@ -91,6 +91,82 @@ async function sendWhatsAppMessage(to, message) {
   }
 }
 
+
+
+// ===============================
+// SEND CONFIRMATION BUTTONS
+// ===============================
+
+async function sendConfirmationButtons(to, session) {
+  const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
+
+  const body = {
+    messaging_product: "whatsapp",
+    to: to,
+    type: "interactive",
+
+    interactive: {
+      type: "button",
+
+      body: {
+        text: `📋 कृपया अपनी जानकारी check करें:
+
+📚 Service: ${session.service}
+👤 Name: ${session.name}
+📍 Address: ${session.address}
+
+क्या यह जानकारी सही है?`,
+      },
+
+      action: {
+        buttons: [
+          {
+            type: "reply",
+            reply: {
+              id: "confirm_application",
+              title: "✅ Confirm",
+            },
+          },
+          {
+            type: "reply",
+            reply: {
+              id: "back",
+              title: "⬅️ Back",
+            },
+          },
+          {
+            type: "reply",
+            reply: {
+              id: "main_menu",
+              title: "🏠 Main Menu",
+            },
+          },
+        ],
+      },
+    },
+  };
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+
+      headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    console.log("Confirmation Buttons Response:");
+    console.log(JSON.stringify(data, null, 2));
+  } catch (error) {
+    console.error("Confirmation Buttons Error:");
+    console.error(error.message);
+  }
+}
 // ===============================
 // MAIN MENU back button
 // ===============================
@@ -821,21 +897,7 @@ app.post("/webhook", async (req, res) => {
 
       userSessions.set(from, session);
 
-      await sendWhatsAppMessage(
-        from,
-        `📋 कृपया अपनी जानकारी check करें:
-
-    📚 Service: ${session.service}
-    👤 Name: ${session.name}
-    📍 Address: ${session.address}
-
-    क्या यह जानकारी सही है?
-
-    Reply करें:
-    1️⃣ Confirm
-    2️⃣ Back
-    3️⃣ Main Menu`,
-      );
+      await sendConfirmationButtons(from, session);
 
       return;
     }
@@ -846,7 +908,7 @@ app.post("/webhook", async (req, res) => {
 
     if (
       session?.step === "waiting_for_confirmation" &&
-      ["confirm", "1"].includes(userMessage)
+      ["confirm_application", "confirm", "1"].includes(userMessage)
     ) {
       try {
         await db.execute(
@@ -920,7 +982,7 @@ app.post("/webhook", async (req, res) => {
     ) {
       userSessions.set(from, {
         category: "computer_academy",
-        service: userMessage,
+        service: SERVICE_NAMES[userMessage],
         step: "waiting_for_name",
       });
 
@@ -966,7 +1028,7 @@ app.post("/webhook", async (req, res) => {
     ) {
       userSessions.set(from, {
         category: "mp_online",
-        service: userMessage,
+        service: SERVICE_NAMES[userMessage],
         step: "waiting_for_name",
       });
 
