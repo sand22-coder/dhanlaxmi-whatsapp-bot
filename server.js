@@ -183,7 +183,7 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
 
       } else if (category === "mp_online") {
         await sendMPOnlineMenu(from);
-        
+
       } else {
         // Agar category nahi mili to safe fallback
         await sendMainMenu(from);
@@ -347,7 +347,7 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
 
         await sendResponseWithMainMenu(
           from,
-          "❌ आपकी जानकारी save नहीं हो सकी। कृपया बाद में दोबारा प्रयास करें।",
+          "❌ आपकी जानकारी save नहीं हो सकी। कृपया बाद में दोबारा प्रयास करें, या फिर हमसे 7509795279 पर संपर्क करें। ",
         );
 
         return;
