@@ -8,6 +8,7 @@ const requiredEnv = [
   "VERIFY_TOKEN",
   "WHATSAPP_ACCESS_TOKEN",
   "PHONE_NUMBER_ID",
+  "APP_SECRET",
 ];
 
 for (const key of requiredEnv) {
@@ -29,13 +30,59 @@ const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
 const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
 
-app.use(express.json());
+// app.use(express.json());
+
+app.use(
+ express.json({
+ verify: (req, res, buffer) => {
+ req.rawBody = buffer;
+ },
+ })
+);
 
 // Request logger
 app.use((req, res, next) => {
   console.log("REQUEST RECEIVED:", req.method, req.url);
   next();
 });
+
+
+
+const crypto = require("crypto");
+
+function verifyMetaSignature(req, res, next) {
+ const signature = req.get("x-hub-signature-256");
+
+ if (!signature || !req.rawBody) {
+ console.error("Meta signature or raw body missing");
+ return res.sendStatus(401);
+ }
+
+ const expected =
+ "sha256=" +
+ crypto
+.createHmac("sha256", process.env.APP_SECRET)
+.update(req.rawBody)
+.digest("hex");
+
+ if (
+ signature.length !== expected.length ||
+ !crypto.timingSafeEqual(
+ Buffer.from(signature),
+ Buffer.from(expected)
+ )
+ ) {
+ console.error("Invalid Meta webhook signature");
+ return res.sendStatus(401);
+ }
+
+ next();
+}
+
+
+
+
+
 
 // Home route
 app.get("/", (req, res) => {
@@ -1073,7 +1120,7 @@ app.post("/webhook", async (req, res) => {
 
  await sendWhatsAppMessage(
  from,
- "✍️ कृपया नीचे लिखकर बताएं कि आपको कौन-सी Computer Academy service चाहिए।",
+ "✍️ कृपया नीचे लिखकर बताएं कौन-सा course करना चाहते है।",
  );
  return;
  } else if (userMessage === "mp_online") {
