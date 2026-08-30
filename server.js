@@ -1556,12 +1556,12 @@ if (message.type === "text") {
  continue;
  }
 
- // Main menu button
- if (userMessage === "main_menu") {
- userSessions.delete(from);
- await sendMainMenu(from);
- continue;
- }
+//  // Main menu button
+//  if (userMessage === "main_menu") {
+//  userSessions.delete(from);
+//  await sendMainMenu(from);
+//  continue;
+//  }
 
 //  // About us
 //  if (userMessage === "about_us") {
@@ -1623,28 +1623,6 @@ if (userMessage === "email") {
 
 
 
-
-
-
-
-
-
-
-
-if (userMessage === "about_us") {
- userSessions.set(from, {
- category: "about_us",
- service: "",
- name: "",
- address: "",
- step: "waiting_for_about_message",
- createdAt: Date.now(),
- updatedAt: Date.now(),
- });
-
- await sendWhatsAppMessage(from, "कृपया अपना massage लिखें।");
- continue;
-}
 
 
 
