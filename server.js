@@ -1103,6 +1103,10 @@ app.post("/webhook", async (req, res) => {
  "ms_office",
  ].includes(userMessage)
  ) {
+  
+  // पहले course की जानकारी
+  await sendWhatsAppMessage(from, RESPONSES[userMessage]);
+
  userSessions.set(from, {
  category: "computer_academy",
  service: SERVICE_NAMES[userMessage],
@@ -1139,36 +1143,33 @@ app.post("/webhook", async (req, res) => {
  );
  return;
  } else if (
- [
- "pan_card",
- "ayushman",
- "samagra",
- "income_certificate",
- "caste_certificate",
- "domicile",
- "scholarship",
- "online_forms",
- "bill_payment",
- ].includes(userMessage)
- ) {
- userSessions.set(from, {
- category: "mp_online",
- service: SERVICE_NAMES[userMessage],
- step: "waiting_for_name",
- });
+  [
+    "pan_card",
+    "ayushman",
+    "samagra",
+    "income_certificate",
+    "caste_certificate",
+    "domicile",
+    "scholarship",
+    "online_forms",
+    "bill_payment",
+  ].includes(userMessage)
+) {
+  // पहले service की जानकारी भेजें
+  await sendWhatsAppMessage(from, RESPONSES[userMessage]);
 
- await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
- return;
- } else if (RESPONSES[userMessage]) {
- await sendResponseWithMainMenu(from, RESPONSES[userMessage]);
- return;
- } else {
- await sendResponseWithMainMenu(
- from,
- "❌ यह option उपलब्ध नहीं है।\n\nMain Menu के लिए नीचे बटन दबाएं।",
- );
- return;
- }
+  // फिर session बनाएं
+  userSessions.set(from, {
+    category: "mp_online",
+    service: SERVICE_NAMES[userMessage],
+    step: "waiting_for_name",
+  });
+
+  // फिर नाम पूछें
+  await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
+
+  return;
+}
  } catch (error) {
  console.error("Webhook Processing Error:");
  console.error(error);
