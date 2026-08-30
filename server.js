@@ -329,11 +329,15 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
           from,
           `✅ आपकी जानकारी सफलतापूर्वक submit हो गई।
 
-📚 Service: ${session.service}
-👤 Name: ${session.name}
-📍 Address: ${session.address}
+          📚 Service: ${session.service}
+          👤 Name: ${session.name}
+          📍 Address: ${session.address}
 
-📌 Status: Pending`,
+          📌 Status: Pending
+
+          📞 हमारी टीम जल्द ही आपसे संपर्क करेगी।
+
+          🙏 हमारी सेवा का उपयोग करने के लिए धन्यवाद।`,
         );
 
         return;
