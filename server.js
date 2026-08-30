@@ -1103,7 +1103,7 @@ app.post("/webhook", async (req, res) => {
  "ms_office",
  ].includes(userMessage)
  ) {
-  
+
   // पहले course की जानकारी
   await sendWhatsAppMessage(from, RESPONSES[userMessage]);
 
@@ -1113,7 +1113,7 @@ app.post("/webhook", async (req, res) => {
  step: "waiting_for_name",
  });
 
- await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
+ await sendWhatsAppMessage(from, "📝 *कृपया अपना पूरा नाम लिखें।*");
  return;
  } else if (userMessage === "computer_other") {
  userSessions.set(from, {
