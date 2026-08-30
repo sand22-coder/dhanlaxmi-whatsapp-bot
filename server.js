@@ -1166,7 +1166,7 @@ app.post("/webhook", async (req, res) => {
   });
 
   // फिर नाम पूछें
-  await sendWhatsAppMessage(from, "📝 कृपया अपना पूरा नाम लिखें।");
+  await sendWhatsAppMessage(from, "📝 *कृपया अपना पूरा नाम लिखें।*");
 
   return;
 }
