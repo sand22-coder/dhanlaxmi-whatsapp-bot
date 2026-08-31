@@ -1236,7 +1236,7 @@ app.put("/api/applications/:id/status", async (req, res) => {
     }
 
     // पहले database से application निकालें
-    const [applications] = await pool.execute(
+    const [applications] = await db.execute(
       "SELECT * FROM applications WHERE id = ?",
       [id]
     );
@@ -1251,7 +1251,7 @@ app.put("/api/applications/:id/status", async (req, res) => {
     const application = applications[0];
 
     // Database में status update करें
-    await pool.execute(
+    await db.execute(
       "UPDATE applications SET status = ? WHERE id = ?",
       [status, id]
     );
