@@ -1194,6 +1194,25 @@ testDatabaseConnection();
 
 console.log("ABOUT TO START SERVER");
 
+
+// Add applications API
+
+app.get("/api/applications", async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      "SELECT * FROM applications ORDER BY created_at DESC"
+    );
+
+    res.json(rows);
+  } catch (error) {
+    console.error("APPLICATION FETCH ERROR:", error);
+
+    res.status(500).json({
+      error: "Database se applications load nahi ho saki",
+    });
+  }
+});
+
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });
