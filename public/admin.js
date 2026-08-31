@@ -13,6 +13,15 @@ async function loadApplications() {
       const row = document.createElement("tr");
 
       row.innerHTML = `
+
+        <td>
+  <input
+    type="checkbox"
+    class="application-checkbox"
+    value="${application.id}"
+  >
+</td>
+
         <td>${application.id}</td>
         <td>${application.name}</td>
         <td>${application.whatsapp_number}</td>
@@ -106,6 +115,61 @@ async function deleteApplication(id) {
     console.error("DELETE ERROR:", error);
 
     alert("Application delete करने में error आया");
+  }
+}
+
+
+//DELETE SELECTED APPLICATIONS
+
+async function deleteSelectedApplications() {
+  const checkboxes = document.querySelectorAll(
+    ".application-checkbox:checked"
+  );
+
+  const ids = Array.from(checkboxes).map(
+    (checkbox) => Number(checkbox.value)
+  );
+
+  if (ids.length === 0) {
+    alert("पहले कम से कम एक application select करें");
+    return;
+  }
+
+  const confirmed = confirm(
+    `क्या आप ${ids.length} selected applications delete करना चाहते हैं?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "/api/applications/delete-selected",
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ids }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.message || "Applications delete नहीं हो सकीं");
+      return;
+    }
+
+    alert(result.message);
+
+    loadApplications();
+
+  } catch (error) {
+    console.error("MULTIPLE DELETE ERROR:", error);
+
+    alert("Applications delete करने में error आया");
   }
 }
 

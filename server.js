@@ -1321,6 +1321,41 @@ app.delete("/api/applications/:id", async (req, res) => {
 });
 
 
+//MULTIPLE DELETE API
+
+app.delete("/api/applications/delete-selected", async (req, res) => {
+  try {
+    const { ids } = req.body;
+
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No applications selected",
+      });
+    }
+
+    const placeholders = ids.map(() => "?").join(",");
+
+    const [result] = await pool.execute(
+      `DELETE FROM applications WHERE id IN (${placeholders})`,
+      ids
+    );
+
+    res.json({
+      success: true,
+      message: `${result.affectedRows} applications deleted successfully`,
+    });
+
+  } catch (error) {
+    console.error("MULTIPLE DELETE ERROR:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Applications delete failed",
+    });
+  }
+});
+
 // LISTEN SERVER
 
 app.listen(PORT, "0.0.0.0", () => {
