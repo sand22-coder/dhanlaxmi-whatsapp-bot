@@ -119,21 +119,78 @@ function renderApplications(applications) {
 
 // Search feature
 const searchInput = document.getElementById("searchInput");
+const statusFilter = document.getElementById("statusFilter");
 
-if (searchInput) {
-  searchInput.addEventListener("input", function () {
-    const searchText = this.value.toLowerCase().trim();
+const dateFilter = document.getElementById("dateFilter");
 
-    const filteredApplications = allApplications.filter(
-      (application) =>
+
+function applyFilters() {
+  const searchText = searchInput.value.toLowerCase().trim();
+  const selectedStatus = statusFilter.value;
+  const selectedDate = dateFilter.value;
+
+  const now = new Date();
+
+  const filteredApplications = allApplications.filter(
+    (application) => {
+      // Search Filter
+      const matchesSearch =
         application.name.toLowerCase().includes(searchText) ||
         application.whatsapp_number.includes(searchText) ||
-        application.service.toLowerCase().includes(searchText)
-    );
+        application.service.toLowerCase().includes(searchText);
 
-    renderApplications(filteredApplications);
-  });
+      // Status Filter
+      const matchesStatus =
+        selectedStatus === "all" ||
+        application.status === selectedStatus;
+
+      // Date Filter
+      let matchesDate = true;
+
+      if (selectedDate === "today") {
+        const applicationDate = new Date(application.created_at);
+
+        matchesDate =
+          applicationDate.getFullYear() === now.getFullYear() &&
+          applicationDate.getMonth() === now.getMonth() &&
+          applicationDate.getDate() === now.getDate();
+      }
+
+      if (selectedDate === "7") {
+        const applicationDate = new Date(application.created_at);
+
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(now.getDate() - 7);
+
+        matchesDate = applicationDate >= sevenDaysAgo;
+      }
+
+      if (selectedDate === "30") {
+        const applicationDate = new Date(application.created_at);
+
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(now.getDate() - 30);
+
+        matchesDate = applicationDate >= thirtyDaysAgo;
+      }
+
+      return matchesSearch && matchesStatus && matchesDate;
+    }
+  );
+
+  renderApplications(filteredApplications);
 }
+
+
+// Search करते समय filter apply
+searchInput.addEventListener("input", applyFilters);
+
+
+// Status बदलने पर filter apply
+statusFilter.addEventListener("change", applyFilters);
+
+// date बदलने पर filter apply
+dateFilter.addEventListener("change", applyFilters);
 
 
 // पुराने applications delete करना
