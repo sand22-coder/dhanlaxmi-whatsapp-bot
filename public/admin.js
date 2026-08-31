@@ -123,6 +123,7 @@ const statusFilter = document.getElementById("statusFilter");
 const dateFilter = document.getElementById("dateFilter");
 const fromDate = document.getElementById("fromDate");
 const toDate = document.getElementById("toDate");
+const sortFilter = document.getElementById("sortFilter");
 
 
 function applyFilters() {
@@ -205,6 +206,36 @@ function applyFilters() {
     }
   );
 
+  const selectedSort = sortFilter.value;
+
+if (selectedSort === "newest") {
+  filteredApplications.sort(
+    (a, b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+  );
+}
+
+if (selectedSort === "oldest") {
+  filteredApplications.sort(
+    (a, b) =>
+      new Date(a.created_at) - new Date(b.created_at)
+  );
+}
+
+if (selectedSort === "name-az") {
+  filteredApplications.sort(
+    (a, b) =>
+      a.name.localeCompare(b.name)
+  );
+}
+
+if (selectedSort === "name-za") {
+  filteredApplications.sort(
+    (a, b) =>
+      b.name.localeCompare(a.name)
+  );
+}
+
   renderApplications(filteredApplications);
 }
 
@@ -232,6 +263,9 @@ fromDate.addEventListener("change", applyFilters);
 
 // to date बदलने पर filter apply
 toDate.addEventListener("change", applyFilters);
+
+// sort filter बदलने पर filter apply
+sortFilter.addEventListener("change", applyFilters);
 
 
 // पुराने applications delete करना
