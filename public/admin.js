@@ -80,6 +80,43 @@ async function loadApplications() {
 
 loadApplications();
 
+
+async function deleteOldApplications(days) {
+  const confirmed = confirm(
+    `क्या आप ${days} दिन से पुराने सभी applications को delete करना चाहते हैं?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `/api/applications/delete-old/${days}`,
+      {
+        method: "DELETE",
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.message || "Old applications delete नहीं हो सकीं");
+      return;
+    }
+
+    alert(result.message);
+
+    // Database से नई list दोबारा load करें
+    loadApplications();
+
+  } catch (error) {
+    console.error("OLD APPLICATIONS DELETE ERROR:", error);
+
+    alert("पुराने applications delete करने में error आया");
+  }
+}
+
 //Delete function
 
 async function deleteApplication(id) {

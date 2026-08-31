@@ -1286,6 +1286,45 @@ app.put("/api/applications/:id/status", async (req, res) => {
 });
 
 
+//Days ike base par DELETE API
+
+
+app.delete("/api/applications/delete-old/:days", async (req, res) => {
+  try {
+    const days = Number(req.params.days);
+
+    const allowedDays = [7, 14, 30];
+
+    if (!allowedDays.includes(days)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid number of days",
+      });
+    }
+
+    const [result] = await db.execute(
+      `
+      DELETE FROM applications
+      WHERE created_at < DATE_SUB(NOW(), INTERVAL ${days} DAY)
+      `
+    );
+
+    res.json({
+      success: true,
+      message: `${result.affectedRows} old applications deleted successfully`,
+    });
+
+  } catch (error) {
+    console.error("OLD APPLICATIONS DELETE ERROR:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Old applications delete failed",
+    });
+  }
+});
+
+
 //MULTIPLE DELETE API
 
 app.delete("/api/applications/delete-selected", async (req, res) => {
