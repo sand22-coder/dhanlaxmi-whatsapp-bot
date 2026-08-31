@@ -1213,6 +1213,55 @@ app.get("/api/applications", async (req, res) => {
   }
 });
 
+
+// UPDATE APPLICATIONS SET
+
+app.put("/api/applications/:id/status", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const allowedStatuses = [
+      "pending",
+      "approved",
+      "completed",
+      "rejected",
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        error: "Invalid status",
+      });
+    }
+
+    const [result] = await pool.query(
+      "UPDATE applications SET status = ? WHERE id = ?",
+      [status, id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        error: "Application not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Status updated successfully",
+    });
+
+  } catch (error) {
+    console.error("STATUS UPDATE ERROR:", error);
+
+    res.status(500).json({
+      error: "Status update failed",
+    });
+  }
+});
+
+
+// LISTEN SERVER
+
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });

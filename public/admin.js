@@ -19,7 +19,29 @@ async function loadApplications() {
         <td>${application.category}</td>
         <td>${application.service}</td>
         <td>${application.address}</td>
-        <td>${application.status}</td>
+        
+
+        <td>
+  <select onchange="updateStatus(${application.id}, this.value)">
+    <option value="pending" ${
+      application.status === "pending" ? "selected" : ""
+    }>Pending</option>
+
+    <option value="approved" ${
+      application.status === "approved" ? "selected" : ""
+    }>Approved</option>
+
+    <option value="completed" ${
+      application.status === "completed" ? "selected" : ""
+    }>Completed</option>
+
+    <option value="rejected" ${
+      application.status === "rejected" ? "selected" : ""
+    }>Rejected</option>
+  </select>
+</td>
+
+
         <td>${application.created_at}</td>
       `;
 
@@ -37,3 +59,38 @@ async function loadApplications() {
 }
 
 loadApplications();
+
+//STATUS PENDING TO COMPLETE PROCESS
+
+async function updateStatus(id, status) {
+  try {
+    const response = await fetch(
+      `/api/applications/${id}/status`,
+      {
+        method: "PUT",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          status: status,
+        }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.error || "Status update failed");
+      return;
+    }
+
+    alert("Status successfully updated");
+
+  } catch (error) {
+    console.error("STATUS UPDATE ERROR:", error);
+
+    alert("Status update नहीं हो सका");
+  }
+}
