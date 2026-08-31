@@ -1301,7 +1301,7 @@ app.delete("/api/applications/delete-selected", async (req, res) => {
 
     const placeholders = ids.map(() => "?").join(",");
 
-    const [result] = await pool.execute(
+    const [result] = await db.execute(
       `DELETE FROM applications WHERE id IN (${placeholders})`,
       ids
     );
