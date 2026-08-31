@@ -1,5 +1,6 @@
 let allApplications = [];
 
+// सभी applications load करना
 async function loadApplications() {
   try {
     const response = await fetch("/api/applications");
@@ -8,12 +9,28 @@ async function loadApplications() {
 
     allApplications = applications;
 
-    const tableBody = document.getElementById("applicationsBody");
+    renderApplications(applications);
+
     const loading = document.getElementById("loading");
 
-    tableBody.innerHTML = "";
+    if (loading) {
+      loading.style.display = "none";
+    }
 
-    function renderApplications(applications) {
+  } catch (error) {
+    console.error("APPLICATION LOAD ERROR:", error);
+
+    const loading = document.getElementById("loading");
+
+    if (loading) {
+      loading.textContent = "Applications load नहीं हो सकीं।";
+    }
+  }
+}
+
+
+// Table में applications दिखाना
+function renderApplications(applications) {
   const tableBody = document.getElementById("applicationsBody");
 
   tableBody.innerHTML = "";
@@ -31,38 +48,55 @@ async function loadApplications() {
       </td>
 
       <td>${application.id}</td>
+
       <td>${application.name}</td>
+
       <td>${application.whatsapp_number}</td>
+
       <td>${application.category}</td>
+
       <td>${application.service}</td>
+
       <td>${application.address}</td>
 
       <td>
-        <select class="status-select" data-id="${application.id}">
-          <option value="pending"
-            ${application.status === "pending" ? "selected" : ""}>
+        <select
+          class="status-select"
+          data-id="${application.id}"
+        >
+          <option
+            value="pending"
+            ${application.status === "pending" ? "selected" : ""}
+          >
             Pending
           </option>
 
-          <option value="approved"
-            ${application.status === "approved" ? "selected" : ""}>
+          <option
+            value="approved"
+            ${application.status === "approved" ? "selected" : ""}
+          >
             Approved
           </option>
 
-          <option value="completed"
-            ${application.status === "completed" ? "selected" : ""}>
+          <option
+            value="completed"
+            ${application.status === "completed" ? "selected" : ""}
+          >
             Completed
           </option>
 
-          <option value="rejected"
-            ${application.status === "rejected" ? "selected" : ""}>
+          <option
+            value="rejected"
+            ${application.status === "rejected" ? "selected" : ""}
+          >
             Rejected
           </option>
         </select>
 
         <button
           class="update-status-btn"
-          data-id="${application.id}">
+          data-id="${application.id}"
+        >
           Update
         </button>
       </td>
@@ -70,7 +104,9 @@ async function loadApplications() {
       <td>${application.created_at}</td>
 
       <td>
-        <button onclick="deleteApplication(${application.id})">
+        <button
+          onclick="deleteApplication(${application.id})"
+        >
           🗑️ Delete
         </button>
       </td>
@@ -79,20 +115,13 @@ async function loadApplications() {
     tableBody.appendChild(row);
   });
 }
-    loading.style.display = "none";
-
-  } catch (error) {
-    console.error("APPLICATION LOAD ERROR:", error);
-
-    document.getElementById("loading").textContent =
-      "Applications load नहीं हो सकीं।";
-  }
-}
 
 
-document
-  .getElementById("searchInput")
-  .addEventListener("input", function () {
+// Search feature
+const searchInput = document.getElementById("searchInput");
+
+if (searchInput) {
+  searchInput.addEventListener("input", function () {
     const searchText = this.value.toLowerCase().trim();
 
     const filteredApplications = allApplications.filter(
@@ -104,12 +133,10 @@ document
 
     renderApplications(filteredApplications);
   });
+}
 
-loadApplications();
 
-
-// days bas delete api
-
+// पुराने applications delete करना
 async function deleteOldApplications(days) {
   const confirmed = confirm(
     `क्या आप ${days} दिन से पुराने सभी applications को delete करना चाहते हैं?`
@@ -136,7 +163,6 @@ async function deleteOldApplications(days) {
 
     alert(result.message);
 
-    // Database से नई list दोबारा load करें
     loadApplications();
 
   } catch (error) {
@@ -146,8 +172,8 @@ async function deleteOldApplications(days) {
   }
 }
 
-//Delete function
 
+// Single application delete
 async function deleteApplication(id) {
   const confirmed = confirm(
     "क्या आप सच में इस application को delete करना चाहते हैं?"
@@ -174,7 +200,6 @@ async function deleteApplication(id) {
 
     alert("Application successfully deleted");
 
-    // नई list database से दोबारा load करें
     loadApplications();
 
   } catch (error) {
@@ -185,8 +210,7 @@ async function deleteApplication(id) {
 }
 
 
-//DELETE SELECTED APPLICATIONS
-
+// Multiple applications delete
 async function deleteSelectedApplications() {
   const checkboxes = document.querySelectorAll(
     ".application-checkbox:checked"
@@ -214,9 +238,11 @@ async function deleteSelectedApplications() {
       "/api/applications/delete-selected",
       {
         method: "DELETE",
+
         headers: {
           "Content-Type": "application/json",
         },
+
         body: JSON.stringify({ ids }),
       }
     );
@@ -239,8 +265,8 @@ async function deleteSelectedApplications() {
   }
 }
 
-//update-status-btn
 
+// Status update
 document.addEventListener("click", async (event) => {
   if (!event.target.classList.contains("update-status-btn")) {
     return;
@@ -259,9 +285,11 @@ document.addEventListener("click", async (event) => {
       `/api/applications/${id}/status`,
       {
         method: "PUT",
+
         headers: {
           "Content-Type": "application/json",
         },
+
         body: JSON.stringify({
           status: status,
         }),
@@ -272,48 +300,351 @@ document.addEventListener("click", async (event) => {
 
     if (data.success) {
       alert("Status successfully updated!");
+
+      loadApplications();
+
     } else {
-      alert(data.message);
+      alert(data.message || "Status update failed");
     }
 
   } catch (error) {
-    console.error(error);
+    console.error("STATUS UPDATE ERROR:", error);
+
     alert("Status update failed!");
   }
 });
 
 
-//STATUS PENDING TO COMPLETE PROCESS
+// सबसे अंत में applications load करें
+loadApplications();
 
-async function updateStatus(id, status) {
-  try {
-    const response = await fetch(
-      `/api/applications/${id}/status`,
-      {
-        method: "PUT",
 
-        headers: {
-          "Content-Type": "application/json",
-        },
 
-        body: JSON.stringify({
-          status: status,
-        }),
-      }
-    );
 
-    const result = await response.json();
 
-    if (!response.ok) {
-      alert(result.error || "Status update failed");
-      return;
-    }
 
-    alert("Status successfully updated");
 
-  } catch (error) {
-    console.error("STATUS UPDATE ERROR:", error);
 
-    alert("Status update नहीं हो सका");
-  }
-}
+
+
+
+
+// let allApplications = [];
+
+// async function loadApplications() {
+//   try {
+//     const response = await fetch("/api/applications");
+
+//     const applications = await response.json();
+
+//     allApplications = applications;
+
+//     const tableBody = document.getElementById("applicationsBody");
+//     const loading = document.getElementById("loading");
+
+//     tableBody.innerHTML = "";
+
+//     function renderApplications(applications) {
+//   const tableBody = document.getElementById("applicationsBody");
+
+//   tableBody.innerHTML = "";
+
+//   applications.forEach((application) => {
+//     const row = document.createElement("tr");
+
+//     row.innerHTML = `
+//       <td>
+//         <input
+//           type="checkbox"
+//           class="application-checkbox"
+//           value="${application.id}"
+//         >
+//       </td>
+
+//       <td>${application.id}</td>
+//       <td>${application.name}</td>
+//       <td>${application.whatsapp_number}</td>
+//       <td>${application.category}</td>
+//       <td>${application.service}</td>
+//       <td>${application.address}</td>
+
+//       <td>
+//         <select class="status-select" data-id="${application.id}">
+//           <option value="pending"
+//             ${application.status === "pending" ? "selected" : ""}>
+//             Pending
+//           </option>
+
+//           <option value="approved"
+//             ${application.status === "approved" ? "selected" : ""}>
+//             Approved
+//           </option>
+
+//           <option value="completed"
+//             ${application.status === "completed" ? "selected" : ""}>
+//             Completed
+//           </option>
+
+//           <option value="rejected"
+//             ${application.status === "rejected" ? "selected" : ""}>
+//             Rejected
+//           </option>
+//         </select>
+
+//         <button
+//           class="update-status-btn"
+//           data-id="${application.id}">
+//           Update
+//         </button>
+//       </td>
+
+//       <td>${application.created_at}</td>
+
+//       <td>
+//         <button onclick="deleteApplication(${application.id})">
+//           🗑️ Delete
+//         </button>
+//       </td>
+//     `;
+
+//     tableBody.appendChild(row);
+//   });
+// }
+//     loading.style.display = "none";
+
+//   } catch (error) {
+//     console.error("APPLICATION LOAD ERROR:", error);
+
+//     document.getElementById("loading").textContent =
+//       "Applications load नहीं हो सकीं।";
+//   }
+// }
+
+
+// document
+//   .getElementById("searchInput")
+//   .addEventListener("input", function () {
+//     const searchText = this.value.toLowerCase().trim();
+
+//     const filteredApplications = allApplications.filter(
+//       (application) =>
+//         application.name.toLowerCase().includes(searchText) ||
+//         application.whatsapp_number.includes(searchText) ||
+//         application.service.toLowerCase().includes(searchText)
+//     );
+
+//     renderApplications(filteredApplications);
+//   });
+
+// loadApplications();
+
+
+// // days bas delete api
+
+// async function deleteOldApplications(days) {
+//   const confirmed = confirm(
+//     `क्या आप ${days} दिन से पुराने सभी applications को delete करना चाहते हैं?`
+//   );
+
+//   if (!confirmed) {
+//     return;
+//   }
+
+//   try {
+//     const response = await fetch(
+//       `/api/applications/delete-old/${days}`,
+//       {
+//         method: "DELETE",
+//       }
+//     );
+
+//     const result = await response.json();
+
+//     if (!response.ok) {
+//       alert(result.message || "Old applications delete नहीं हो सकीं");
+//       return;
+//     }
+
+//     alert(result.message);
+
+//     // Database से नई list दोबारा load करें
+//     loadApplications();
+
+//   } catch (error) {
+//     console.error("OLD APPLICATIONS DELETE ERROR:", error);
+
+//     alert("पुराने applications delete करने में error आया");
+//   }
+// }
+
+// //Delete function
+
+// async function deleteApplication(id) {
+//   const confirmed = confirm(
+//     "क्या आप सच में इस application को delete करना चाहते हैं?"
+//   );
+
+//   if (!confirmed) {
+//     return;
+//   }
+
+//   try {
+//     const response = await fetch(
+//       `/api/applications/${id}`,
+//       {
+//         method: "DELETE",
+//       }
+//     );
+
+//     const result = await response.json();
+
+//     if (!response.ok) {
+//       alert(result.message || "Application delete नहीं हो सकी");
+//       return;
+//     }
+
+//     alert("Application successfully deleted");
+
+//     // नई list database से दोबारा load करें
+//     loadApplications();
+
+//   } catch (error) {
+//     console.error("DELETE ERROR:", error);
+
+//     alert("Application delete करने में error आया");
+//   }
+// }
+
+
+// //DELETE SELECTED APPLICATIONS
+
+// async function deleteSelectedApplications() {
+//   const checkboxes = document.querySelectorAll(
+//     ".application-checkbox:checked"
+//   );
+
+//   const ids = Array.from(checkboxes).map(
+//     (checkbox) => Number(checkbox.value)
+//   );
+
+//   if (ids.length === 0) {
+//     alert("पहले कम से कम एक application select करें");
+//     return;
+//   }
+
+//   const confirmed = confirm(
+//     `क्या आप ${ids.length} selected applications delete करना चाहते हैं?`
+//   );
+
+//   if (!confirmed) {
+//     return;
+//   }
+
+//   try {
+//     const response = await fetch(
+//       "/api/applications/delete-selected",
+//       {
+//         method: "DELETE",
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify({ ids }),
+//       }
+//     );
+
+//     const result = await response.json();
+
+//     if (!response.ok) {
+//       alert(result.message || "Applications delete नहीं हो सकीं");
+//       return;
+//     }
+
+//     alert(result.message);
+
+//     loadApplications();
+
+//   } catch (error) {
+//     console.error("MULTIPLE DELETE ERROR:", error);
+
+//     alert("Applications delete करने में error आया");
+//   }
+// }
+
+// //update-status-btn
+
+// document.addEventListener("click", async (event) => {
+//   if (!event.target.classList.contains("update-status-btn")) {
+//     return;
+//   }
+
+//   const id = event.target.dataset.id;
+
+//   const select = document.querySelector(
+//     `.status-select[data-id="${id}"]`
+//   );
+
+//   const status = select.value;
+
+//   try {
+//     const response = await fetch(
+//       `/api/applications/${id}/status`,
+//       {
+//         method: "PUT",
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify({
+//           status: status,
+//         }),
+//       }
+//     );
+
+//     const data = await response.json();
+
+//     if (data.success) {
+//       alert("Status successfully updated!");
+//     } else {
+//       alert(data.message);
+//     }
+
+//   } catch (error) {
+//     console.error(error);
+//     alert("Status update failed!");
+//   }
+// });
+
+
+// //STATUS PENDING TO COMPLETE PROCESS
+
+// async function updateStatus(id, status) {
+//   try {
+//     const response = await fetch(
+//       `/api/applications/${id}/status`,
+//       {
+//         method: "PUT",
+
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+
+//         body: JSON.stringify({
+//           status: status,
+//         }),
+//       }
+//     );
+
+//     const result = await response.json();
+
+//     if (!response.ok) {
+//       alert(result.error || "Status update failed");
+//       return;
+//     }
+
+//     alert("Status successfully updated");
+
+//   } catch (error) {
+//     console.error("STATUS UPDATE ERROR:", error);
+
+//     alert("Status update नहीं हो सका");
+//   }
+// }
