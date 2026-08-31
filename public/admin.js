@@ -1,73 +1,84 @@
+let allApplications = [];
+
 async function loadApplications() {
   try {
     const response = await fetch("/api/applications");
 
     const applications = await response.json();
 
+    allApplications = applications;
+
     const tableBody = document.getElementById("applicationsBody");
     const loading = document.getElementById("loading");
 
     tableBody.innerHTML = "";
 
-    applications.forEach((application) => {
-      const row = document.createElement("tr");
+    function renderApplications(applications) {
+  const tableBody = document.getElementById("applicationsBody");
 
-      row.innerHTML = `
+  tableBody.innerHTML = "";
 
-        <td>
-  <input
-    type="checkbox"
-    class="application-checkbox"
-    value="${application.id}"
-  >
-</td>
+  applications.forEach((application) => {
+    const row = document.createElement("tr");
 
-        <td>${application.id}</td>
-        <td>${application.name}</td>
-        <td>${application.whatsapp_number}</td>
-        <td>${application.category}</td>
-        <td>${application.service}</td>
-        <td>${application.address}</td>
-        
-        <td>
-  <select class="status-select" data-id="${application.id}">
-    <option value="pending"
-      ${application.status === "pending" ? "selected" : ""}>
-      Pending
-    </option>
+    row.innerHTML = `
+      <td>
+        <input
+          type="checkbox"
+          class="application-checkbox"
+          value="${application.id}"
+        >
+      </td>
 
-    <option value="completed"
-      ${application.status === "completed" ? "selected" : ""}>
-      Completed
-    </option>
+      <td>${application.id}</td>
+      <td>${application.name}</td>
+      <td>${application.whatsapp_number}</td>
+      <td>${application.category}</td>
+      <td>${application.service}</td>
+      <td>${application.address}</td>
 
-    <option value="rejected" 
-    ${application.status === "rejected" ? "selected" : ""}>
-      Rejected
-    </option>
+      <td>
+        <select class="status-select" data-id="${application.id}">
+          <option value="pending"
+            ${application.status === "pending" ? "selected" : ""}>
+            Pending
+          </option>
 
-  </select>
+          <option value="approved"
+            ${application.status === "approved" ? "selected" : ""}>
+            Approved
+          </option>
 
-  <button
-    class="update-status-btn"
-    data-id="${application.id}">
-    Update
-  </button>
-</td>
+          <option value="completed"
+            ${application.status === "completed" ? "selected" : ""}>
+            Completed
+          </option>
 
+          <option value="rejected"
+            ${application.status === "rejected" ? "selected" : ""}>
+            Rejected
+          </option>
+        </select>
 
-        <td>${application.created_at}</td>
+        <button
+          class="update-status-btn"
+          data-id="${application.id}">
+          Update
+        </button>
+      </td>
 
-        <td>
-  <button onclick="deleteApplication(${application.id})">
-    🗑️ Delete
-  </button>
-</td>
-      `;
+      <td>${application.created_at}</td>
 
-      tableBody.appendChild(row);
-    });
+      <td>
+        <button onclick="deleteApplication(${application.id})">
+          🗑️ Delete
+        </button>
+      </td>
+    `;
 
+    tableBody.appendChild(row);
+  });
+}
     loading.style.display = "none";
 
   } catch (error) {
@@ -78,8 +89,26 @@ async function loadApplications() {
   }
 }
 
+
+document
+  .getElementById("searchInput")
+  .addEventListener("input", function () {
+    const searchText = this.value.toLowerCase().trim();
+
+    const filteredApplications = allApplications.filter(
+      (application) =>
+        application.name.toLowerCase().includes(searchText) ||
+        application.whatsapp_number.includes(searchText) ||
+        application.service.toLowerCase().includes(searchText)
+    );
+
+    renderApplications(filteredApplications);
+  });
+
 loadApplications();
 
+
+// days bas delete api
 
 async function deleteOldApplications(days) {
   const confirmed = confirm(
