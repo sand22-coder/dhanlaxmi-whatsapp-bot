@@ -13,7 +13,25 @@
 
   <h1>WhatsApp Bot Admin Panel</h1>
 
-  <p>यहाँ सभी applications दिखाई जाएँगी।</p>
+  <p id="loading">Applications load हो रही हैं...</p>
+
+  <table id="applicationsTable" border="1">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>WhatsApp Number</th>
+        <th>Category</th>
+        <th>Service</th>
+        <th>Address</th>
+        <th>Status</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+
+    <tbody id="applicationsBody">
+    </tbody>
+  </table>
 
   <script src="admin.js"></script>
 
