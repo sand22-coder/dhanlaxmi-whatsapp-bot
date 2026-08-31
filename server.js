@@ -1293,7 +1293,7 @@ app.delete("/api/applications/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    const [result] = await pool.execute(
+    const [result] = await db.execute(
       "DELETE FROM applications WHERE id = ?",
       [id]
     );
