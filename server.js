@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const db = require("./db");
 
 const app = express();
+app.use(express.static("public"));
 
 app.use(
   express.json({
@@ -475,7 +476,6 @@ const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
 const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
 
-// app.use(express.json());
 
 //================================
 // Call Whatsapp Api
