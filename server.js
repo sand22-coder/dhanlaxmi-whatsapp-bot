@@ -1230,19 +1230,44 @@ app.put("/api/applications/:id/status", async (req, res) => {
 
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
-        error: "Invalid status",
+        success: false,
+        message: "Invalid status",
       });
     }
 
-    const [result] = await db.query(
+    // पहले database से application निकालें
+    const [applications] = await pool.execute(
+      "SELECT * FROM applications WHERE id = ?",
+      [id]
+    );
+
+    if (applications.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Application not found",
+      });
+    }
+
+    const application = applications[0];
+
+    // Database में status update करें
+    await pool.execute(
       "UPDATE applications SET status = ? WHERE id = ?",
       [status, id]
     );
 
-    if (result.affectedRows === 0) {
-      return res.status(404).json({
-        error: "Application not found",
-      });
+    // अगर status Completed है तो WhatsApp message भेजें
+    if (status === "completed") {
+      await sendWhatsAppMessage(
+        application.whatsapp_number,
+        `🎉 खुशखबरी!
+
+        आपका ${application.service} का काम सफलतापूर्वक पूरा हो गया है। ✅
+
+        📞 किसी भी जानकारी के लिए आप हमसे संपर्क कर सकते हैं।
+
+        🙏 हमारी सेवा का उपयोग करने के लिए आपका हार्दिक धन्यवाद।`
+      );
     }
 
     res.json({
@@ -1254,7 +1279,8 @@ app.put("/api/applications/:id/status", async (req, res) => {
     console.error("STATUS UPDATE ERROR:", error);
 
     res.status(500).json({
-      error: "Status update failed",
+      success: false,
+      message: "Failed to update status",
     });
   }
 });

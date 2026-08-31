@@ -31,6 +31,12 @@ async function loadApplications() {
       ${application.status === "completed" ? "selected" : ""}>
       Completed
     </option>
+
+    <option value="rejected" 
+    ${application.status === "rejected" ? "selected" : ""}>
+      Rejected
+    </option>
+
   </select>
 
   <button
