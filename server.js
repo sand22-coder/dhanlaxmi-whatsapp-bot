@@ -48,8 +48,8 @@ function verifyMetaSignature(req, res, next) {
 }
 
 // Home route
-app.get("/", (req, res) => {
-  res.send("WhatsApp Bot Server is Running!");
+app.get("/admin", (req, res) => {
+  res.sendFile(__dirname + "/public/admin.html");
 });
 
 // ===============================
