@@ -9,6 +9,8 @@ async function loadApplications() {
 
     allApplications = applications;
 
+    updateDashboard(applications);
+
     renderApplications(applications);
 
     const loading = document.getElementById("loading");
@@ -116,6 +118,38 @@ function renderApplications(applications) {
   });
 }
 
+
+
+
+function updateDashboard(applications) {
+  const total = applications.length;
+
+  const pending = applications.filter(
+    (application) => application.status === "pending"
+  ).length;
+
+  const approved = applications.filter(
+    (application) => application.status === "approved"
+  ).length;
+
+  const completed = applications.filter(
+    (application) => application.status === "completed"
+  ).length;
+
+  const rejected = applications.filter(
+    (application) => application.status === "rejected"
+  ).length;
+
+  document.getElementById("totalApplications").textContent = total;
+
+  document.getElementById("pendingApplications").textContent = pending;
+
+  document.getElementById("approvedApplications").textContent = approved;
+
+  document.getElementById("completedApplications").textContent = completed;
+
+  document.getElementById("rejectedApplications").textContent = rejected;
+}
 
 // Search feature
 const searchInput = document.getElementById("searchInput");
