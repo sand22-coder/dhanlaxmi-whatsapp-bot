@@ -20,25 +20,24 @@ async function loadApplications() {
         <td>${application.service}</td>
         <td>${application.address}</td>
         
-
         <td>
-  <select onchange="updateStatus(${application.id}, this.value)">
-    <option value="pending" ${
-      application.status === "pending" ? "selected" : ""
-    }>Pending</option>
+  <select class="status-select" data-id="${application.id}">
+    <option value="pending"
+      ${application.status === "pending" ? "selected" : ""}>
+      Pending
+    </option>
 
-    <option value="approved" ${
-      application.status === "approved" ? "selected" : ""
-    }>Approved</option>
-
-    <option value="completed" ${
-      application.status === "completed" ? "selected" : ""
-    }>Completed</option>
-
-    <option value="rejected" ${
-      application.status === "rejected" ? "selected" : ""
-    }>Rejected</option>
+    <option value="completed"
+      ${application.status === "completed" ? "selected" : ""}>
+      Completed
+    </option>
   </select>
+
+  <button
+    class="update-status-btn"
+    data-id="${application.id}">
+    Update
+  </button>
 </td>
 
 
@@ -59,6 +58,50 @@ async function loadApplications() {
 }
 
 loadApplications();
+
+//update-status-btn
+
+document.addEventListener("click", async (event) => {
+  if (!event.target.classList.contains("update-status-btn")) {
+    return;
+  }
+
+  const id = event.target.dataset.id;
+
+  const select = document.querySelector(
+    `.status-select[data-id="${id}"]`
+  );
+
+  const status = select.value;
+
+  try {
+    const response = await fetch(
+      `/api/applications/${id}/status`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          status: status,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (data.success) {
+      alert("Status successfully updated!");
+    } else {
+      alert(data.message);
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert("Status update failed!");
+  }
+});
+
 
 //STATUS PENDING TO COMPLETE PROCESS
 

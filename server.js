@@ -1234,7 +1234,7 @@ app.put("/api/applications/:id/status", async (req, res) => {
       });
     }
 
-    const [result] = await pool.query(
+    const [result] = await db.query(
       "UPDATE applications SET status = ? WHERE id = ?",
       [status, id]
     );
