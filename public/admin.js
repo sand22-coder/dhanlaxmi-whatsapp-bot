@@ -120,8 +120,9 @@ function renderApplications(applications) {
 // Search feature
 const searchInput = document.getElementById("searchInput");
 const statusFilter = document.getElementById("statusFilter");
-
 const dateFilter = document.getElementById("dateFilter");
+const fromDate = document.getElementById("fromDate");
+const toDate = document.getElementById("toDate");
 
 
 function applyFilters() {
@@ -129,10 +130,16 @@ function applyFilters() {
   const selectedStatus = statusFilter.value;
   const selectedDate = dateFilter.value;
 
+  const fromDateValue = fromDate.value;
+  const toDateValue = toDate.value;
+
   const now = new Date();
 
   const filteredApplications = allApplications.filter(
     (application) => {
+
+      const applicationDate = new Date(application.created_at);
+
       // Search Filter
       const matchesSearch =
         application.name.toLowerCase().includes(searchText) ||
@@ -144,12 +151,10 @@ function applyFilters() {
         selectedStatus === "all" ||
         application.status === selectedStatus;
 
-      // Date Filter
+      // Default Date Filter
       let matchesDate = true;
 
       if (selectedDate === "today") {
-        const applicationDate = new Date(application.created_at);
-
         matchesDate =
           applicationDate.getFullYear() === now.getFullYear() &&
           applicationDate.getMonth() === now.getMonth() &&
@@ -157,8 +162,6 @@ function applyFilters() {
       }
 
       if (selectedDate === "7") {
-        const applicationDate = new Date(application.created_at);
-
         const sevenDaysAgo = new Date();
         sevenDaysAgo.setDate(now.getDate() - 7);
 
@@ -166,19 +169,51 @@ function applyFilters() {
       }
 
       if (selectedDate === "30") {
-        const applicationDate = new Date(application.created_at);
-
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(now.getDate() - 30);
 
         matchesDate = applicationDate >= thirtyDaysAgo;
       }
 
-      return matchesSearch && matchesStatus && matchesDate;
+      // Custom From Date Filter
+      let matchesFromDate = true;
+
+      if (fromDateValue) {
+        const from = new Date(fromDateValue);
+        from.setHours(0, 0, 0, 0);
+
+        matchesFromDate = applicationDate >= from;
+      }
+
+      // Custom To Date Filter
+      let matchesToDate = true;
+
+      if (toDateValue) {
+        const to = new Date(toDateValue);
+        to.setHours(23, 59, 59, 999);
+
+        matchesToDate = applicationDate <= to;
+      }
+
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesDate &&
+        matchesFromDate &&
+        matchesToDate
+      );
     }
   );
 
   renderApplications(filteredApplications);
+}
+
+
+function clearDateRange() {
+  fromDate.value = "";
+  toDate.value = "";
+
+  applyFilters();
 }
 
 
@@ -191,6 +226,12 @@ statusFilter.addEventListener("change", applyFilters);
 
 // date बदलने पर filter apply
 dateFilter.addEventListener("change", applyFilters);
+
+// from date बदलने पर filter apply
+fromDate.addEventListener("change", applyFilters);
+
+// to date बदलने पर filter apply
+toDate.addEventListener("change", applyFilters);
 
 
 // पुराने applications delete करना
