@@ -1,5 +1,11 @@
 let allApplications = [];
 
+
+let currentPage = 1;
+const rowsPerPage = 10;
+
+let filteredApplications = [];
+
 // सभी applications load करना
 async function loadApplications() {
   try {
@@ -10,6 +16,10 @@ async function loadApplications() {
     allApplications = applications;
 
     updateDashboard(applications);
+
+
+    filteredApplications = applications;
+    currentPage = 1;
 
     renderApplications(applications);
 
@@ -37,7 +47,16 @@ function renderApplications(applications) {
 
   tableBody.innerHTML = "";
 
-  applications.forEach((application) => {
+  // Current page के हिसाब से rows निकालना
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const endIndex = startIndex + rowsPerPage;
+
+  const applicationsToShow = applications.slice(
+    startIndex,
+    endIndex
+  );
+
+  applicationsToShow.forEach((application) => {
     const row = document.createElement("tr");
 
     row.innerHTML = `
@@ -66,31 +85,23 @@ function renderApplications(applications) {
           class="status-select"
           data-id="${application.id}"
         >
-          <option
-            value="pending"
-            ${application.status === "pending" ? "selected" : ""}
-          >
+          <option value="pending"
+            ${application.status === "pending" ? "selected" : ""}>
             Pending
           </option>
 
-          <option
-            value="approved"
-            ${application.status === "approved" ? "selected" : ""}
-          >
+          <option value="approved"
+            ${application.status === "approved" ? "selected" : ""}>
             Approved
           </option>
 
-          <option
-            value="completed"
-            ${application.status === "completed" ? "selected" : ""}
-          >
+          <option value="completed"
+            ${application.status === "completed" ? "selected" : ""}>
             Completed
           </option>
 
-          <option
-            value="rejected"
-            ${application.status === "rejected" ? "selected" : ""}
-          >
+          <option value="rejected"
+            ${application.status === "rejected" ? "selected" : ""}>
             Rejected
           </option>
         </select>
@@ -116,8 +127,67 @@ function renderApplications(applications) {
 
     tableBody.appendChild(row);
   });
+
+  updatePagination(applications);
 }
 
+
+
+
+function updatePagination(applications) {
+  const totalPages = Math.ceil(
+    applications.length / rowsPerPage
+  );
+
+  const pageInfo = document.getElementById("pageInfo");
+  const prevPage = document.getElementById("prevPage");
+  const nextPage = document.getElementById("nextPage");
+
+  if (totalPages === 0) {
+    pageInfo.textContent = "No Applications";
+    prevPage.disabled = true;
+    nextPage.disabled = true;
+    return;
+  }
+
+  pageInfo.textContent =
+    `Page ${currentPage} of ${totalPages}`;
+
+  prevPage.disabled = currentPage === 1;
+
+  nextPage.disabled =
+    currentPage === totalPages;
+}
+
+
+
+
+
+
+document.getElementById("prevPage")
+  .addEventListener("click", () => {
+
+    if (currentPage > 1) {
+      currentPage--;
+
+      renderApplications(filteredApplications);
+    }
+  });
+
+
+document.getElementById("nextPage")
+  .addEventListener("click", () => {
+
+    const totalPages = Math.ceil(
+      filteredApplications.length / rowsPerPage
+    );
+
+    if (currentPage < totalPages) {
+      currentPage++;
+
+      renderApplications(filteredApplications);
+    }
+  });
 
 
 
@@ -269,6 +339,8 @@ if (selectedSort === "name-za") {
       b.name.localeCompare(a.name)
   );
 }
+
+currentPage = 1;
 
   renderApplications(filteredApplications);
 }
