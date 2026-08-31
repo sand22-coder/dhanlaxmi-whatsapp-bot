@@ -1286,6 +1286,41 @@ app.put("/api/applications/:id/status", async (req, res) => {
 });
 
 
+//DELETE API
+
+
+app.delete("/api/applications/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [result] = await pool.execute(
+      "DELETE FROM applications WHERE id = ?",
+      [id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Application not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Application deleted successfully",
+    });
+
+  } catch (error) {
+    console.error("APPLICATION DELETE ERROR:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Application delete failed",
+    });
+  }
+});
+
+
 // LISTEN SERVER
 
 app.listen(PORT, "0.0.0.0", () => {

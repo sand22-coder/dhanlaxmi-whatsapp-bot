@@ -48,6 +48,12 @@ async function loadApplications() {
 
 
         <td>${application.created_at}</td>
+
+        <td>
+  <button onclick="deleteApplication(${application.id})">
+    🗑️ Delete
+  </button>
+</td>
       `;
 
       tableBody.appendChild(row);
@@ -64,6 +70,44 @@ async function loadApplications() {
 }
 
 loadApplications();
+
+//Delete function
+
+async function deleteApplication(id) {
+  const confirmed = confirm(
+    "क्या आप सच में इस application को delete करना चाहते हैं?"
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `/api/applications/${id}`,
+      {
+        method: "DELETE",
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.message || "Application delete नहीं हो सकी");
+      return;
+    }
+
+    alert("Application successfully deleted");
+
+    // नई list database से दोबारा load करें
+    loadApplications();
+
+  } catch (error) {
+    console.error("DELETE ERROR:", error);
+
+    alert("Application delete करने में error आया");
+  }
+}
 
 //update-status-btn
 
