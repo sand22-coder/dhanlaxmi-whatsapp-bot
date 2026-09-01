@@ -45,6 +45,8 @@ async function loadApplications() {
 function renderApplications(applications) {
   const tableBody = document.getElementById("applicationsBody");
 
+   const noResults = document.getElementById("noResults");
+
   tableBody.innerHTML = "";
 
   // Current page के हिसाब से rows निकालना
@@ -55,6 +57,12 @@ function renderApplications(applications) {
     startIndex,
     endIndex
   );
+
+  if (applications.length === 0) {
+  noResults.style.display = "block";
+} else {
+  noResults.style.display = "none";
+}
 
   applicationsToShow.forEach((application) => {
     const row = document.createElement("tr");
