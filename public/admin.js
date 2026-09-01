@@ -16,6 +16,26 @@ if (adminToken !== "admin_logged_in") {
 
 
 
+//Logout Function
+function logoutAdmin() {
+
+  const confirmed = confirm(
+    "क्या आप Logout करना चाहते हैं?"
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  localStorage.removeItem(
+    "adminToken"
+  );
+
+  window.location.replace("/login");
+}
+
+
+
 
 // सभी applications load करना
 async function loadApplications() {
@@ -364,29 +384,6 @@ document.getElementById("nextPage").addEventListener("click", () => {
     renderApplications(filteredApplications);
   }
 });
-
-
-
-//Logout Function
-function logoutAdmin() {
-
-  const confirmed = confirm(
-    "क्या आप Logout करना चाहते हैं?"
-  );
-
-  if (!confirmed) {
-    return;
-  }
-
-
-  localStorage.removeItem(
-    "adminToken"
-  );
-
-
-  window.location.replace =
-    ("/login");
-}
 
 
 
