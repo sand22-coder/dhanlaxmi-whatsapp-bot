@@ -1,104 +1,66 @@
 const loginForm = document.getElementById("loginForm");
 
-const adminToken =
-  localStorage.getItem("adminToken");
-
-
-if (adminToken !== "admin_logged_in") {
-
-  window.location.href =
-    "/login";
-
-}
-
 const loginMessage =
   document.getElementById("loginMessage");
 
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-loginForm.addEventListener(
-  "submit",
-  async (event) => {
+  const username =
+    document
+      .getElementById("username")
+      .value
+      .trim();
 
-    event.preventDefault();
+  const password =
+    document
+      .getElementById("password")
+      .value;
 
-
-    const username =
-      document
-        .getElementById("username")
-        .value
-        .trim();
-
-
-    const password =
-      document
-        .getElementById("password")
-        .value;
-
-
-    if (!username || !password) {
-
-      loginMessage.textContent =
-        "Username और Password भरें।";
-
-      return;
-    }
-
-
+  if (!username || !password) {
     loginMessage.textContent =
-      "Login हो रहा है...";
-
-
-    try {
-
-      const response = await fetch(
-        "/api/admin/login",
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-          },
-
-          body: JSON.stringify({
-            username,
-            password,
-          }),
-        }
-      );
-
-
-      const data = await response.json();
-
-      if (data.success) {
-
-  localStorage.setItem(
-    "adminToken",
-    data.token
-  );
+      "Username और Password भरें।";
+    return;
+  }
 
   loginMessage.textContent =
-    "Login successful!";
+    "Login हो रहा है...";
 
-  window.location.href = "/admin.html";
+  try {
+    const response = await fetch(
+      "/api/admin/login",
+      {
+        method: "POST",
 
-} else {
+        headers: {
+          "Content-Type": "application/json",
+        },
 
-        loginMessage.textContent =
-          data.message || "Login failed";
-
+        body: JSON.stringify({
+          username,
+          password,
+        }),
       }
+    );
 
-    } catch (error) {
+    const data = await response.json();
 
-      console.error(
-        "LOGIN ERROR:",
-        error
+    if (data.success) {
+      localStorage.setItem(
+        "adminToken",
+        data.token
       );
 
+      window.location.href = "/admin";
+    } else {
       loginMessage.textContent =
-        "Server से connection नहीं हो सका।";
-
+        data.message || "Login failed";
     }
 
+  } catch (error) {
+    console.error("LOGIN ERROR:", error);
+
+    loginMessage.textContent =
+      "Server से connection नहीं हो सका।";
   }
-);
+});

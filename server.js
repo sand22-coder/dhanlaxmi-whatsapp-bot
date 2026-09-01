@@ -16,8 +16,7 @@ app.get("/login", (req, res) => {
     path.join(
       __dirname,
       "public",
-      "login_page",
-      "login.html"
+      "admin.html"
     )
   );
 });
