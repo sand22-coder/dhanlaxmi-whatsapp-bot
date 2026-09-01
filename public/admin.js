@@ -208,19 +208,19 @@ function renderMobileApplications(applications) {
 
       <div class="application-card-actions">
 
-        <button
-          onclick="viewApplication(${application.id})"
-        >
-          👁️ View
-        </button>
+  <button
+    onclick="viewApplication(${application.id})"
+  >
+    👁️ View
+  </button>
 
-        <button
-          onclick="deleteApplication(${application.id})"
-        >
-          🗑️ Delete
-        </button>
+  <button
+    onclick="deleteApplication(${application.id})"
+  >
+    🗑️ Delete
+  </button>
 
-      </div>
+</div>
     `;
 
     mobileContainer.appendChild(card);
@@ -725,6 +725,75 @@ document.addEventListener("click", async (event) => {
 
     alert("Status update failed!");
   }
+});
+
+
+
+
+
+
+document.addEventListener("click", async (event) => {
+
+  if (
+    !event.target.classList.contains(
+      "mobile-update-status-btn"
+    )
+  ) {
+    return;
+  }
+
+  const id = event.target.dataset.id;
+
+  const select = document.querySelector(
+    `.mobile-status-select[data-id="${id}"]`
+  );
+
+  const status = select.value;
+
+  try {
+
+    const response = await fetch(
+      `/api/applications/${id}/status`,
+      {
+        method: "PUT",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          status: status,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (data.success) {
+
+      alert("Status successfully updated!");
+
+      loadApplications();
+
+    } else {
+
+      alert(
+        data.message || "Status update failed"
+      );
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "MOBILE STATUS UPDATE ERROR:",
+      error
+    );
+
+    alert("Status update failed!");
+
+  }
+
 });
 
 

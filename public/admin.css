@@ -547,3 +547,39 @@ input[type="date"] {
   }
 
 }
+
+
+
+
+/* Mobile Application Status */
+
+.application-card-status {
+  padding: 10px 15px;
+}
+
+.application-card-status label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.application-card-status select {
+  width: 100%;
+  margin: 0 0 10px;
+}
+
+.application-card-status button {
+  width: 100%;
+  margin: 0;
+}
+
+
+/* Desktop पर इसकी जरूरत नहीं */
+
+@media (min-width: 601px) {
+
+  .application-card-status {
+    display: none;
+  }
+
+}
