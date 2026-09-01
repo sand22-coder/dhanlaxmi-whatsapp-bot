@@ -125,12 +125,18 @@ function renderApplications(applications) {
       <td>${application.created_at}</td>
 
       <td>
-        <button
-          onclick="deleteApplication(${application.id})"
-        >
-          🗑️ Delete
-        </button>
-      </td>
+  <button
+    onclick="viewApplication(${application.id})"
+  >
+    👁️ View
+  </button>
+
+  <button
+    onclick="deleteApplication(${application.id})"
+  >
+    🗑️ Delete
+  </button>
+</td>
     `;
 
     tableBody.appendChild(row);
@@ -138,6 +144,83 @@ function renderApplications(applications) {
 
   updatePagination(applications);
 }
+
+
+
+
+
+
+function viewApplication(id) {
+
+  const application = allApplications.find(
+    (application) => application.id === id
+  );
+
+  if (!application) {
+    alert("Application नहीं मिली");
+    return;
+  }
+
+  const details = document.getElementById(
+    "applicationDetails"
+  );
+
+  details.innerHTML = `
+    <p><strong>ID:</strong> ${application.id}</p>
+
+    <p><strong>Name:</strong> ${application.name}</p>
+
+    <p>
+      <strong>WhatsApp Number:</strong>
+      ${application.whatsapp_number}
+    </p>
+
+    <p><strong>Category:</strong> ${application.category}</p>
+
+    <p><strong>Service:</strong> ${application.service}</p>
+
+    <p><strong>Address:</strong> ${application.address}</p>
+
+    <p><strong>Status:</strong> ${application.status}</p>
+
+    <p>
+      <strong>Date:</strong>
+      ${application.created_at}
+    </p>
+  `;
+
+  document.getElementById(
+    "applicationModal"
+  ).style.display = "flex";
+}
+
+
+
+
+
+function closeApplicationModal() {
+
+  document.getElementById(
+    "applicationModal"
+  ).style.display = "none";
+}
+
+
+
+
+
+window.addEventListener("click", (event) => {
+
+  const modal = document.getElementById(
+    "applicationModal"
+  );
+
+  if (event.target === modal) {
+    closeApplicationModal();
+  }
+
+});
+
 
 
 

@@ -336,3 +336,96 @@ input[type="date"] {
   padding: 15px;
   font-weight: bold;
 }
+
+
+
+
+
+
+/* Application Details Modal */
+
+.modal {
+  display: none;
+
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.5);
+
+  justify-content: center;
+  align-items: center;
+
+  padding: 15px;
+
+  z-index: 1000;
+}
+
+.modal-content {
+  position: relative;
+
+  width: 100%;
+  max-width: 600px;
+
+  max-height: 85vh;
+  overflow-y: auto;
+
+  background: white;
+
+  padding: 25px;
+
+  border-radius: 12px;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h2 {
+  margin-top: 0;
+}
+
+.modal-close {
+  position: absolute;
+
+  top: 10px;
+  right: 10px;
+
+  width: 40px;
+  height: 40px;
+
+  padding: 0;
+  margin: 0;
+
+  font-size: 25px;
+  line-height: 1;
+}
+
+#applicationDetails p {
+  padding: 10px;
+  margin: 0;
+
+  border-bottom: 1px solid #eee;
+
+  word-break: break-word;
+}
+
+
+/* Mobile Modal */
+
+@media (max-width: 600px) {
+
+  .modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-content {
+    max-width: none;
+
+    max-height: 90vh;
+
+    border-radius: 15px 15px 0 0;
+
+    padding: 20px;
+  }
+
+}
