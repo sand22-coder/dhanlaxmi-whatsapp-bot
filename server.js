@@ -16,6 +16,7 @@ app.get("/login", (req, res) => {
     path.join(
       __dirname,
       "public",
+      "login_page",
       "login.html"
     )
   );
@@ -65,7 +66,13 @@ function verifyMetaSignature(req, res, next) {
 
 // Home route
 app.get("/admin", (req, res) => {
-  res.sendFile(__dirname, "public", "admin.html")   // dashboard wali file
+  res.sendFile(
+    path.join(
+      __dirname,
+      "public",
+      "admin.html"
+    )
+  );
 });
 
 // ===============================
