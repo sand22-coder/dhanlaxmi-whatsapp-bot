@@ -1,6 +1,5 @@
 let allApplications = [];
 
-
 let currentPage = 1;
 const rowsPerPage = 10;
 
@@ -13,20 +12,19 @@ async function loadApplications() {
 
     const applications = await response.json();
 
-   allApplications = applications;
+    allApplications = applications;
 
-updateDashboard(applications);
+    updateDashboard(applications);
 
-filteredApplications = applications;
+    filteredApplications = applications;
 
-applyFilters();
+    applyFilters();
 
     const loading = document.getElementById("loading");
 
     if (loading) {
       loading.style.display = "none";
     }
-
   } catch (error) {
     console.error("APPLICATION LOAD ERROR:", error);
 
@@ -38,12 +36,11 @@ applyFilters();
   }
 }
 
-
 // Table में applications दिखाना
 function renderApplications(applications) {
   const tableBody = document.getElementById("applicationsBody");
 
-   const noResults = document.getElementById("noResults");
+  const noResults = document.getElementById("noResults");
 
   tableBody.innerHTML = "";
 
@@ -51,16 +48,13 @@ function renderApplications(applications) {
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = startIndex + rowsPerPage;
 
-  const applicationsToShow = applications.slice(
-    startIndex,
-    endIndex
-  );
+  const applicationsToShow = applications.slice(startIndex, endIndex);
 
   if (applications.length === 0) {
-  noResults.style.display = "block";
-} else {
-  noResults.style.display = "none";
-}
+    noResults.style.display = "block";
+  } else {
+    noResults.style.display = "none";
+  }
 
   applicationsToShow.forEach((application) => {
     const row = document.createElement("tr");
@@ -142,33 +136,21 @@ function renderApplications(applications) {
 
   updatePagination(applications);
 
-
   renderMobileApplications(applications);
 }
 
-
-
-
-
-
-
 function renderMobileApplications(applications) {
-  const mobileContainer =
-    document.getElementById("mobileApplications");
+  const mobileContainer = document.getElementById("mobileApplications");
 
   mobileContainer.innerHTML = "";
 
-  const startIndex =
-    (currentPage - 1) * rowsPerPage;
+  const startIndex = (currentPage - 1) * rowsPerPage;
 
-  const endIndex =
-    startIndex + rowsPerPage;
+  const endIndex = startIndex + rowsPerPage;
 
-  const applicationsToShow =
-    applications.slice(startIndex, endIndex);
+  const applicationsToShow = applications.slice(startIndex, endIndex);
 
   applicationsToShow.forEach((application) => {
-
     const card = document.createElement("div");
 
     card.className = "application-card";
@@ -206,25 +188,69 @@ function renderMobileApplications(applications) {
 
       </div>
 
-      <button
-  class="mobile-update-status-btn"
-  data-id="${application.id}"
->
-  Update Status
-</button>
+
+
+      <div class="application-card-status">
+
+  <label>Status:</label>
+
+  <select
+    class="mobile-status-select"
+    data-id="${application.id}"
+  >
+    <option
+      value="pending"
+      ${application.status === "pending" ? "selected" : ""}
+    >
+      Pending
+    </option>
+
+    <option
+      value="approved"
+      ${application.status === "approved" ? "selected" : ""}
+    >
+      Approved
+    </option>
+
+    <option
+      value="completed"
+      ${application.status === "completed" ? "selected" : ""}
+    >
+      Completed
+    </option>
+
+    <option
+      value="rejected"
+      ${application.status === "rejected" ? "selected" : ""}
+    >
+      Rejected
+    </option>
+  </select>
+
+  <button
+    class="mobile-update-status-btn"
+    data-id="${application.id}"
+  >
+    Update Status
+  </button>
+
+</div>
+
+
+
 
       <div class="application-card-actions">
 
   <button
     onclick="viewApplication(${application.id})"
   >
-    👁️ View
+     View
   </button>
 
   <button
     onclick="deleteApplication(${application.id})"
   >
-    🗑️ Delete
+    Delete
   </button>
 
 </div>
@@ -234,15 +260,9 @@ function renderMobileApplications(applications) {
   });
 }
 
-
-
-
-
-
 function viewApplication(id) {
-
   const application = allApplications.find(
-    (application) => application.id === id
+    (application) => application.id === id,
   );
 
   if (!application) {
@@ -250,9 +270,7 @@ function viewApplication(id) {
     return;
   }
 
-  const details = document.getElementById(
-    "applicationDetails"
-  );
+  const details = document.getElementById("applicationDetails");
 
   details.innerHTML = `
     <p><strong>ID:</strong> ${application.id}</p>
@@ -278,46 +296,23 @@ function viewApplication(id) {
     </p>
   `;
 
-  document.getElementById(
-    "applicationModal"
-  ).style.display = "flex";
+  document.getElementById("applicationModal").style.display = "flex";
 }
-
-
-
-
 
 function closeApplicationModal() {
-
-  document.getElementById(
-    "applicationModal"
-  ).style.display = "none";
+  document.getElementById("applicationModal").style.display = "none";
 }
 
-
-
-
-
 window.addEventListener("click", (event) => {
-
-  const modal = document.getElementById(
-    "applicationModal"
-  );
+  const modal = document.getElementById("applicationModal");
 
   if (event.target === modal) {
     closeApplicationModal();
   }
-
 });
 
-
-
-
-
 function updatePagination(applications) {
-  const totalPages = Math.ceil(
-    applications.length / rowsPerPage
-  );
+  const totalPages = Math.ceil(applications.length / rowsPerPage);
 
   const pageInfo = document.getElementById("pageInfo");
   const prevPage = document.getElementById("prevPage");
@@ -330,64 +325,48 @@ function updatePagination(applications) {
     return;
   }
 
-  pageInfo.textContent =
-    `Page ${currentPage} of ${totalPages}`;
+  pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
 
   prevPage.disabled = currentPage === 1;
 
-  nextPage.disabled =
-    currentPage === totalPages;
+  nextPage.disabled = currentPage === totalPages;
 }
 
+document.getElementById("prevPage").addEventListener("click", () => {
+  if (currentPage > 1) {
+    currentPage--;
 
+    renderApplications(filteredApplications);
+  }
+});
 
+document.getElementById("nextPage").addEventListener("click", () => {
+  const totalPages = Math.ceil(filteredApplications.length / rowsPerPage);
 
+  if (currentPage < totalPages) {
+    currentPage++;
 
-
-document.getElementById("prevPage")
-  .addEventListener("click", () => {
-
-    if (currentPage > 1) {
-      currentPage--;
-
-      renderApplications(filteredApplications);
-    }
-  });
-
-
-document.getElementById("nextPage")
-  .addEventListener("click", () => {
-
-    const totalPages = Math.ceil(
-      filteredApplications.length / rowsPerPage
-    );
-
-    if (currentPage < totalPages) {
-      currentPage++;
-
-      renderApplications(filteredApplications);
-    }
-  });
-
-
+    renderApplications(filteredApplications);
+  }
+});
 
 function updateDashboard(applications) {
   const total = applications.length;
 
   const pending = applications.filter(
-    (application) => application.status === "pending"
+    (application) => application.status === "pending",
   ).length;
 
   const approved = applications.filter(
-    (application) => application.status === "approved"
+    (application) => application.status === "approved",
   ).length;
 
   const completed = applications.filter(
-    (application) => application.status === "completed"
+    (application) => application.status === "completed",
   ).length;
 
   const rejected = applications.filter(
-    (application) => application.status === "rejected"
+    (application) => application.status === "rejected",
   ).length;
 
   document.getElementById("totalApplications").textContent = total;
@@ -409,7 +388,6 @@ const fromDate = document.getElementById("fromDate");
 const toDate = document.getElementById("toDate");
 const sortFilter = document.getElementById("sortFilter");
 
-
 function applyFilters(resetPage = true) {
   const searchText = searchInput.value.toLowerCase().trim();
   const selectedStatus = statusFilter.value;
@@ -420,113 +398,100 @@ function applyFilters(resetPage = true) {
 
   const now = new Date();
 
-  filteredApplications = allApplications.filter(
-    (application) => {
+  filteredApplications = allApplications.filter((application) => {
+    const applicationDate = new Date(application.created_at);
 
-      const applicationDate = new Date(application.created_at);
+    // Search Filter
+    const matchesSearch =
+      application.name.toLowerCase().includes(searchText) ||
+      application.whatsapp_number.includes(searchText) ||
+      application.service.toLowerCase().includes(searchText);
 
-      // Search Filter
-      const matchesSearch =
-        application.name.toLowerCase().includes(searchText) ||
-        application.whatsapp_number.includes(searchText) ||
-        application.service.toLowerCase().includes(searchText);
+    // Status Filter
+    const matchesStatus =
+      selectedStatus === "all" || application.status === selectedStatus;
 
-      // Status Filter
-      const matchesStatus =
-        selectedStatus === "all" ||
-        application.status === selectedStatus;
+    // Default Date Filter
+    let matchesDate = true;
 
-      // Default Date Filter
-      let matchesDate = true;
-
-      if (selectedDate === "today") {
-        matchesDate =
-          applicationDate.getFullYear() === now.getFullYear() &&
-          applicationDate.getMonth() === now.getMonth() &&
-          applicationDate.getDate() === now.getDate();
-      }
-
-      if (selectedDate === "7") {
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(now.getDate() - 7);
-
-        matchesDate = applicationDate >= sevenDaysAgo;
-      }
-
-      if (selectedDate === "30") {
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(now.getDate() - 30);
-
-        matchesDate = applicationDate >= thirtyDaysAgo;
-      }
-
-      // Custom From Date Filter
-      let matchesFromDate = true;
-
-      if (fromDateValue) {
-        const from = new Date(fromDateValue);
-        from.setHours(0, 0, 0, 0);
-
-        matchesFromDate = applicationDate >= from;
-      }
-
-      // Custom To Date Filter
-      let matchesToDate = true;
-
-      if (toDateValue) {
-        const to = new Date(toDateValue);
-        to.setHours(23, 59, 59, 999);
-
-        matchesToDate = applicationDate <= to;
-      }
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesDate &&
-        matchesFromDate &&
-        matchesToDate
-      );
+    if (selectedDate === "today") {
+      matchesDate =
+        applicationDate.getFullYear() === now.getFullYear() &&
+        applicationDate.getMonth() === now.getMonth() &&
+        applicationDate.getDate() === now.getDate();
     }
-  );
+
+    if (selectedDate === "7") {
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(now.getDate() - 7);
+
+      matchesDate = applicationDate >= sevenDaysAgo;
+    }
+
+    if (selectedDate === "30") {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(now.getDate() - 30);
+
+      matchesDate = applicationDate >= thirtyDaysAgo;
+    }
+
+    // Custom From Date Filter
+    let matchesFromDate = true;
+
+    if (fromDateValue) {
+      const from = new Date(fromDateValue);
+      from.setHours(0, 0, 0, 0);
+
+      matchesFromDate = applicationDate >= from;
+    }
+
+    // Custom To Date Filter
+    let matchesToDate = true;
+
+    if (toDateValue) {
+      const to = new Date(toDateValue);
+      to.setHours(23, 59, 59, 999);
+
+      matchesToDate = applicationDate <= to;
+    }
+
+    return (
+      matchesSearch &&
+      matchesStatus &&
+      matchesDate &&
+      matchesFromDate &&
+      matchesToDate
+    );
+  });
 
   const selectedSort = sortFilter.value;
 
-if (selectedSort === "newest") {
-  filteredApplications.sort(
-    (a, b) =>
-      new Date(b.created_at) - new Date(a.created_at)
-  );
-}
+  if (selectedSort === "newest") {
+    filteredApplications.sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at),
+    );
+  }
 
-if (selectedSort === "oldest") {
-  filteredApplications.sort(
-    (a, b) =>
-      new Date(a.created_at) - new Date(b.created_at)
-  );
-}
+  if (selectedSort === "oldest") {
+    filteredApplications.sort(
+      (a, b) => new Date(a.created_at) - new Date(b.created_at),
+    );
+  }
 
-if (selectedSort === "name-az") {
-  filteredApplications.sort(
-    (a, b) =>
-      a.name.localeCompare(b.name)
-  );
-}
+  if (selectedSort === "name-az") {
+    filteredApplications.sort((a, b) => a.name.localeCompare(b.name));
+  }
 
-if (selectedSort === "name-za") {
-  filteredApplications.sort(
-    (a, b) =>
-      b.name.localeCompare(a.name)
-  );
-}
+  if (selectedSort === "name-za") {
+    filteredApplications.sort((a, b) => b.name.localeCompare(a.name));
+  }
 
-if (resetPage) {
-  currentPage = 1;
-}
+  if (resetPage) {
+    currentPage = 1;
+  }
 
   renderApplications(filteredApplications);
 }
-
 
 function clearDateRange() {
   fromDate.value = "";
@@ -535,10 +500,8 @@ function clearDateRange() {
   applyFilters(false);
 }
 
-
 // Search करते समय filter apply
 searchInput.addEventListener("input", applyFilters);
-
 
 // Status बदलने पर filter apply
 statusFilter.addEventListener("change", applyFilters);
@@ -555,11 +518,10 @@ toDate.addEventListener("change", applyFilters);
 // sort filter बदलने पर filter apply
 sortFilter.addEventListener("change", applyFilters);
 
-
 // पुराने applications delete करना
 async function deleteOldApplications(days) {
   const confirmed = confirm(
-    `क्या आप ${days} दिन से पुराने सभी applications को delete करना चाहते हैं?`
+    `क्या आप ${days} दिन से पुराने सभी applications को delete करना चाहते हैं?`,
   );
 
   if (!confirmed) {
@@ -567,12 +529,9 @@ async function deleteOldApplications(days) {
   }
 
   try {
-    const response = await fetch(
-      `/api/applications/delete-old/${days}`,
-      {
-        method: "DELETE",
-      }
-    );
+    const response = await fetch(`/api/applications/delete-old/${days}`, {
+      method: "DELETE",
+    });
 
     const result = await response.json();
 
@@ -584,7 +543,6 @@ async function deleteOldApplications(days) {
     alert(result.message);
 
     loadApplications();
-
   } catch (error) {
     console.error("OLD APPLICATIONS DELETE ERROR:", error);
 
@@ -592,11 +550,10 @@ async function deleteOldApplications(days) {
   }
 }
 
-
 // Single application delete
 async function deleteApplication(id) {
   const confirmed = confirm(
-    "क्या आप सच में इस application को delete करना चाहते हैं?"
+    "क्या आप सच में इस application को delete करना चाहते हैं?",
   );
 
   if (!confirmed) {
@@ -604,12 +561,9 @@ async function deleteApplication(id) {
   }
 
   try {
-    const response = await fetch(
-      `/api/applications/${id}`,
-      {
-        method: "DELETE",
-      }
-    );
+    const response = await fetch(`/api/applications/${id}`, {
+      method: "DELETE",
+    });
 
     const result = await response.json();
 
@@ -621,7 +575,6 @@ async function deleteApplication(id) {
     alert("Application successfully deleted");
 
     loadApplications();
-
   } catch (error) {
     console.error("DELETE ERROR:", error);
 
@@ -629,16 +582,11 @@ async function deleteApplication(id) {
   }
 }
 
-
 // Multiple applications delete
 async function deleteSelectedApplications() {
-  const checkboxes = document.querySelectorAll(
-    ".application-checkbox:checked"
-  );
+  const checkboxes = document.querySelectorAll(".application-checkbox:checked");
 
-  const ids = Array.from(checkboxes).map(
-    (checkbox) => Number(checkbox.value)
-  );
+  const ids = Array.from(checkboxes).map((checkbox) => Number(checkbox.value));
 
   if (ids.length === 0) {
     alert("पहले कम से कम एक application select करें");
@@ -646,7 +594,7 @@ async function deleteSelectedApplications() {
   }
 
   const confirmed = confirm(
-    `क्या आप ${ids.length} selected applications delete करना चाहते हैं?`
+    `क्या आप ${ids.length} selected applications delete करना चाहते हैं?`,
   );
 
   if (!confirmed) {
@@ -654,18 +602,15 @@ async function deleteSelectedApplications() {
   }
 
   try {
-    const response = await fetch(
-      "/api/applications/delete-selected",
-      {
-        method: "DELETE",
+    const response = await fetch("/api/applications/delete-selected", {
+      method: "DELETE",
 
-        headers: {
-          "Content-Type": "application/json",
-        },
+      headers: {
+        "Content-Type": "application/json",
+      },
 
-        body: JSON.stringify({ ids }),
-      }
-    );
+      body: JSON.stringify({ ids }),
+    });
 
     const result = await response.json();
 
@@ -677,14 +622,12 @@ async function deleteSelectedApplications() {
     alert(result.message);
 
     loadApplications();
-
   } catch (error) {
     console.error("MULTIPLE DELETE ERROR:", error);
 
     alert("Applications delete करने में error आया");
   }
 }
-
 
 // Status update
 document.addEventListener("click", async (event) => {
@@ -694,27 +637,22 @@ document.addEventListener("click", async (event) => {
 
   const id = event.target.dataset.id;
 
-  const select = document.querySelector(
-    `.status-select[data-id="${id}"]`
-  );
+  const select = document.querySelector(`.status-select[data-id="${id}"]`);
 
   const status = select.value;
 
   try {
-    const response = await fetch(
-      `/api/applications/${id}/status`,
-      {
-        method: "PUT",
+    const response = await fetch(`/api/applications/${id}/status`, {
+      method: "PUT",
 
-        headers: {
-          "Content-Type": "application/json",
-        },
+      headers: {
+        "Content-Type": "application/json",
+      },
 
-        body: JSON.stringify({
-          status: status,
-        }),
-      }
-    );
+      body: JSON.stringify({
+        status: status,
+      }),
+    });
 
     const data = await response.json();
 
@@ -722,11 +660,9 @@ document.addEventListener("click", async (event) => {
       alert("Status successfully updated!");
 
       loadApplications();
-
     } else {
       alert(data.message || "Status update failed");
     }
-
   } catch (error) {
     console.error("STATUS UPDATE ERROR:", error);
 
@@ -734,28 +670,19 @@ document.addEventListener("click", async (event) => {
   }
 });
 
-
-
-
-
-
-
 async function updateApplicationStatus(id, status) {
   try {
-    const response = await fetch(
-      `/api/applications/${id}/status`,
-      {
-        method: "PUT",
+    const response = await fetch(`/api/applications/${id}/status`, {
+      method: "PUT",
 
-        headers: {
-          "Content-Type": "application/json",
-        },
+      headers: {
+        "Content-Type": "application/json",
+      },
 
-        body: JSON.stringify({
-          status: status,
-        }),
-      }
-    );
+      body: JSON.stringify({
+        status: status,
+      }),
+    });
 
     const data = await response.json();
 
@@ -766,7 +693,6 @@ async function updateApplicationStatus(id, status) {
     } else {
       alert(data.message || "Status update failed");
     }
-
   } catch (error) {
     console.error("STATUS UPDATE ERROR:", error);
 
@@ -774,56 +700,27 @@ async function updateApplicationStatus(id, status) {
   }
 }
 
-
-
-
-
-
-
 document.addEventListener("click", (event) => {
-
-  if (
-    event.target.classList.contains(
-      "mobile-update-status-btn"
-    )
-  ) {
-
+  if (event.target.classList.contains("mobile-update-status-btn")) {
     const id = event.target.dataset.id;
 
     const select = document.querySelector(
-      `.mobile-status-select[data-id="${id}"]`
+      `.mobile-status-select[data-id="${id}"]`,
     );
 
     const status = select.value;
 
     updateApplicationStatus(id, status);
   }
-
 });
-
-
-
-
-
-
-
 
 // सबसे अंत में applications load करें
 loadApplications();
-
 
 // हर 30 seconds में auto refresh
 setInterval(() => {
   loadApplications();
 }, 30000);
-
-
-
-
-
-
-
-
 
 // let allApplications = [];
 
@@ -916,7 +813,6 @@ setInterval(() => {
 //   }
 // }
 
-
 // document
 //   .getElementById("searchInput")
 //   .addEventListener("input", function () {
@@ -933,7 +829,6 @@ setInterval(() => {
 //   });
 
 // loadApplications();
-
 
 // // days bas delete api
 
@@ -1010,7 +905,6 @@ setInterval(() => {
 //     alert("Application delete करने में error आया");
 //   }
 // }
-
 
 // //DELETE SELECTED APPLICATIONS
 
@@ -1108,7 +1002,6 @@ setInterval(() => {
 //     alert("Status update failed!");
 //   }
 // });
-
 
 // //STATUS PENDING TO COMPLETE PROCESS
 
