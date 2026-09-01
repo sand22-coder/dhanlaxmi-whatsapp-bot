@@ -37,7 +37,8 @@ h1 {
 
 .summary-card:hover {
     cursor: pointer;
-    transform: translateY(10px);
+    transform: translateY(-8px);
+    translate: 1s;
 }
 
 .summary-card h3 {
@@ -462,6 +463,87 @@ input[type="date"] {
 
   #refreshButton {
     width: 100%;
+  }
+
+}
+
+
+
+
+
+
+/* Mobile Applications */
+
+.mobile-applications {
+  display: none;
+}
+
+
+/* Application Card */
+
+.application-card {
+  background: white;
+  margin-bottom: 15px;
+
+  border-radius: 12px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+
+.application-card-header {
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 15px;
+
+  border-bottom:
+    1px solid #eee;
+}
+
+
+.application-card-body {
+  padding: 10px 15px;
+}
+
+
+.application-card-body p {
+  margin: 10px 0;
+
+  word-break: break-word;
+}
+
+
+.application-card-actions {
+  display: flex;
+
+  gap: 10px;
+
+  padding: 15px;
+}
+
+
+.application-card-actions button {
+  flex: 1;
+}
+
+
+/* Mobile View */
+
+@media (max-width: 600px) {
+
+  .mobile-applications {
+    display: block;
+  }
+
+  .table-container {
+    display: none;
   }
 
 }

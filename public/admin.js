@@ -13,15 +13,11 @@ async function loadApplications() {
 
     const applications = await response.json();
 
-    allApplications = applications;
+   allApplications = applications;
 
-    updateDashboard(applications);
+updateDashboard(applications);
 
-
-    filteredApplications = applications;
-    currentPage = 1;
-
-    renderApplications(applications);
+applyFilters();
 
     const loading = document.getElementById("loading");
 
@@ -143,6 +139,90 @@ function renderApplications(applications) {
   });
 
   updatePagination(applications);
+
+
+  renderMobileApplications(applications);
+}
+
+
+
+
+
+
+
+function renderMobileApplications(applications) {
+  const mobileContainer =
+    document.getElementById("mobileApplications");
+
+  mobileContainer.innerHTML = "";
+
+  const startIndex =
+    (currentPage - 1) * rowsPerPage;
+
+  const endIndex =
+    startIndex + rowsPerPage;
+
+  const applicationsToShow =
+    applications.slice(startIndex, endIndex);
+
+  applicationsToShow.forEach((application) => {
+
+    const card = document.createElement("div");
+
+    card.className = "application-card";
+
+    card.innerHTML = `
+      <div class="application-card-header">
+        <strong>${application.name}</strong>
+
+        <span>
+          ${application.status}
+        </span>
+      </div>
+
+      <div class="application-card-body">
+
+        <p>
+          <strong>WhatsApp:</strong>
+          ${application.whatsapp_number}
+        </p>
+
+        <p>
+          <strong>Category:</strong>
+          ${application.category}
+        </p>
+
+        <p>
+          <strong>Service:</strong>
+          ${application.service}
+        </p>
+
+        <p>
+          <strong>Date:</strong>
+          ${application.created_at}
+        </p>
+
+      </div>
+
+      <div class="application-card-actions">
+
+        <button
+          onclick="viewApplication(${application.id})"
+        >
+          👁️ View
+        </button>
+
+        <button
+          onclick="deleteApplication(${application.id})"
+        >
+          🗑️ Delete
+        </button>
+
+      </div>
+    `;
+
+    mobileContainer.appendChild(card);
+  });
 }
 
 
@@ -321,7 +401,7 @@ const toDate = document.getElementById("toDate");
 const sortFilter = document.getElementById("sortFilter");
 
 
-function applyFilters() {
+function applyFilters(resetPage = true) {
   const searchText = searchInput.value.toLowerCase().trim();
   const selectedStatus = statusFilter.value;
   const selectedDate = dateFilter.value;
@@ -431,7 +511,9 @@ if (selectedSort === "name-za") {
   );
 }
 
-currentPage = 1;
+if (resetPage) {
+  currentPage = 1;
+}
 
   renderApplications(filteredApplications);
 }
@@ -441,7 +523,7 @@ function clearDateRange() {
   fromDate.value = "";
   toDate.value = "";
 
-  applyFilters();
+  applyFilters(false);
 }
 
 
