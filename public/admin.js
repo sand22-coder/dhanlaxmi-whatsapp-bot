@@ -632,6 +632,13 @@ document.addEventListener("click", async (event) => {
 
       loadApplications();
 
+
+      // हर 30 seconds में applications refresh होंगी
+
+setInterval(() => {
+  loadApplications();
+}, 30000);
+
     } else {
       alert(data.message || "Status update failed");
     }
