@@ -65,9 +65,7 @@ function verifyMetaSignature(req, res, next) {
 
 // Home route
 app.get("/admin", (req, res) => {
-  res.sendFile(
-    path.join(__dirname, "public", "admin.html")   // dashboard wali file
-  );
+  res.sendFile(__dirname, "public", "admin.html")   // dashboard wali file
 });
 
 // ===============================
