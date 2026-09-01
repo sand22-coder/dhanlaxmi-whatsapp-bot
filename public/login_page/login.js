@@ -69,7 +69,6 @@ loginForm.addEventListener(
 
       const data = await response.json();
 
-
       if (data.success) {
 
   localStorage.setItem(

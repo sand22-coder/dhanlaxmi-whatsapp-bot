@@ -10,17 +10,17 @@ const app = express();
 app.use(express.static("public"));
 
 
+
 app.get("/login", (req, res) => {
   res.sendFile(
     path.join(
       __dirname,
       "public",
-      "login",
+      "login_page",
       "login.html"
     )
   );
 });
-
 
 
 app.use(
