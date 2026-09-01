@@ -385,7 +385,7 @@ function logoutAdmin() {
 
 
   window.location.replace =
-    "/login";
+    ("/login");
 }
 
 
