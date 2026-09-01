@@ -1,0 +1,224 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  color: #222;
+}
+
+/* Heading */
+h1 {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+
+/* Dashboard Cards */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.summary-card {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.summary-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.summary-card p {
+  font-size: 28px;
+  font-weight: bold;
+  margin: 10px 0 0;
+}
+
+
+/* Inputs and Select */
+input,
+select,
+button {
+  font-size: 15px;
+  padding: 10px;
+  margin: 5px;
+  border-radius: 6px;
+}
+
+input,
+select {
+  border: 1px solid #ccc;
+}
+
+button {
+  border: none;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* Search Input */
+#searchInput {
+  width: 100%;
+  max-width: 500px;
+}
+
+
+/* Filter Area */
+select {
+  min-width: 150px;
+}
+
+
+/* Date Inputs */
+input[type="date"] {
+  min-width: 150px;
+}
+
+
+/* Loading */
+#loading {
+  font-weight: bold;
+}
+
+
+/* table container */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Table */
+#applicationsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  background: white;
+}
+
+#applicationsTable th,
+#applicationsTable td {
+  padding: 10px;
+  text-align: left;
+  border: 1px solid #ddd;
+  white-space: nowrap;
+}
+
+#applicationsTable th {
+  background: #e5e7eb;
+  font-weight: bold;
+}
+
+#applicationsTable tr:hover {
+  background: #f9fafb;
+}
+
+
+/* Pagination */
+#pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+
+/* ========================= */
+/* Tablet */
+/* ========================= */
+
+@media (max-width: 900px) {
+
+  .dashboard-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+}
+
+
+/* ========================= */
+/* Mobile */
+/* ========================= */
+
+@media (max-width: 600px) {
+
+  body {
+    padding: 10px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .dashboard-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .summary-card {
+    padding: 12px;
+  }
+
+  .summary-card h3 {
+    font-size: 14px;
+  }
+
+  .summary-card p {
+    font-size: 24px;
+  }
+
+
+  /* Inputs */
+  #searchInput,
+  select,
+  input[type="date"] {
+    width: 100%;
+    margin: 5px 0;
+  }
+
+
+  /* Buttons */
+  button {
+    width: 100%;
+    margin: 5px 0;
+  }
+
+
+  /* Table scroll */
+  #applicationsTable {
+    min-width: 900px;
+  }
+
+
+  /* Pagination */
+  #pagination {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #pagination button {
+    width: auto;
+  }
+
+}
