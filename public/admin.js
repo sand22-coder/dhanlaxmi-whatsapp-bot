@@ -128,13 +128,13 @@ function renderApplications(applications) {
   <button
     onclick="viewApplication(${application.id})"
   >
-    👁️ View
+     View
   </button>
 
   <button
     onclick="deleteApplication(${application.id})"
   >
-    🗑️ Delete
+     Delete
   </button>
 </td>
     `;
@@ -731,7 +731,7 @@ loadApplications();
 
 //       <td>
 //         <button onclick="deleteApplication(${application.id})">
-//           🗑️ Delete
+//            Delete
 //         </button>
 //       </td>
 //     `;
