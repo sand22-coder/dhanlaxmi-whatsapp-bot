@@ -51,7 +51,7 @@ loginForm.addEventListener("submit", async (event) => {
         data.token
       );
 
-      window.location.href = "/admin";
+      window.location.replace = "/admin";
     } else {
       loginMessage.textContent =
         data.message || "Login failed";

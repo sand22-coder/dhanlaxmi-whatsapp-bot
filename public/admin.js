@@ -17,8 +17,6 @@ if (adminToken !== "admin_logged_in") {
 
 
 
-
-
 // सभी applications load करना
 async function loadApplications() {
   try {
@@ -386,7 +384,7 @@ function logoutAdmin() {
   );
 
 
-  window.location.href =
+  window.location.replace =
     "/login";
 }
 
