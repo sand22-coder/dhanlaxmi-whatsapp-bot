@@ -17,6 +17,8 @@ async function loadApplications() {
 
 updateDashboard(applications);
 
+filteredApplications = applications;
+
 applyFilters();
 
     const loading = document.getElementById("loading");
@@ -411,7 +413,7 @@ function applyFilters(resetPage = true) {
 
   const now = new Date();
 
-  const filteredApplications = allApplications.filter(
+  filteredApplications = allApplications.filter(
     (application) => {
 
       const applicationDate = new Date(application.created_at);
@@ -714,13 +716,6 @@ document.addEventListener("click", async (event) => {
 
       loadApplications();
 
-
-      // हर 30 seconds में applications refresh होंगी
-
-setInterval(() => {
-  loadApplications();
-}, 30000);
-
     } else {
       alert(data.message || "Status update failed");
     }
@@ -737,7 +732,10 @@ setInterval(() => {
 loadApplications();
 
 
-
+// हर 30 seconds में auto refresh
+setInterval(() => {
+  loadApplications();
+}, 30000);
 
 
 
