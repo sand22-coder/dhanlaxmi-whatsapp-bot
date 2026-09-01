@@ -1,12 +1,27 @@
 require("dotenv").config();
 
 const express = require("express");
+const path = require("path");
 const ADMIN_TOKEN = "admin_logged_in";
 const crypto = require("crypto");
 const db = require("./db");
 
 const app = express();
 app.use(express.static("public"));
+
+
+app.get("/login", (req, res) => {
+  res.sendFile(
+    path.join(
+      __dirname,
+      "public",
+      "login",
+      "login.html"
+    )
+  );
+});
+
+
 
 app.use(
   express.json({

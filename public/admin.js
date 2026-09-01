@@ -5,6 +5,20 @@ const rowsPerPage = 10;
 
 let filteredApplications = [];
 
+
+
+const adminToken =
+  localStorage.getItem("adminToken");
+
+if (adminToken !== "admin_logged_in") {
+  window.location.href = "/login";
+}
+
+
+
+
+
+
 // सभी applications load करना
 async function loadApplications() {
   try {
@@ -373,7 +387,7 @@ function logoutAdmin() {
 
 
   window.location.href =
-    "/login/login.html";
+    "/login";
 }
 
 
