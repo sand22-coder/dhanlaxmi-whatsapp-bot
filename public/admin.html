@@ -41,70 +41,96 @@
   </div>
 </div>
 
-  <div>
+
+
+
+<div class="control-section">
+
+  <h3>Search Application</h3>
+
   <input
     type="text"
     id="searchInput"
     placeholder="Name, WhatsApp Number या Service से खोजें"
   />
+
+  <div class="filters-row">
+
+    <select id="statusFilter">
+      <option value="all">All Status</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="completed">Completed</option>
+      <option value="rejected">Rejected</option>
+    </select>
+
+    <select id="dateFilter">
+      <option value="all">All Dates</option>
+      <option value="today">Today</option>
+      <option value="7">Last 7 Days</option>
+      <option value="30">Last 30 Days</option>
+    </select>
+
+    <select id="sortFilter">
+      <option value="newest">Newest First</option>
+      <option value="oldest">Oldest First</option>
+      <option value="name-az">Name A-Z</option>
+      <option value="name-za">Name Z-A</option>
+    </select>
+
+  </div>
+
+  <div class="date-range">
+
+    <div>
+      <label>From Date:</label>
+      <input type="date" id="fromDate">
+    </div>
+
+    <div>
+      <label>To Date:</label>
+      <input type="date" id="toDate">
+    </div>
+
+    <button onclick="applyFilters()">
+      Apply Date Range
+    </button>
+
+    <button onclick="clearDateRange()">
+      Clear Date Range
+    </button>
+
+  </div>
+
 </div>
 
+  <div class="delete-section">
 
-<select id="statusFilter">
-  <option value="all">All Status</option>
-  <option value="pending">Pending</option>
-  <option value="approved">Approved</option>
-  <option value="completed">Completed</option>
-  <option value="rejected">Rejected</option>
-</select>
+  <h3>Delete Options</h3>
 
+  <div class="delete-buttons">
 
-<select id="dateFilter">
-  <option value="all">All Dates</option>
-  <option value="today">Today</option>
-  <option value="7">Last 7 Days</option>
-  <option value="30">Last 30 Days</option>
-</select>
+    <button
+      class="delete-selected-btn"
+      onclick="deleteSelectedApplications()"
+    >
+      🗑️ Delete Selected
+    </button>
 
+    <button onclick="deleteOldApplications(7)">
+      🗑️ Delete 7 Days Old
+    </button>
 
-<select id="sortFilter">
-  <option value="newest">Newest First</option>
-  <option value="oldest">Oldest First</option>
-  <option value="name-az">Name A-Z</option>
-  <option value="name-za">Name Z-A</option>
-</select>
+    <button onclick="deleteOldApplications(14)">
+      🗑️ Delete 14 Days Old
+    </button>
 
+    <button onclick="deleteOldApplications(30)">
+      🗑️ Delete 30 Days Old
+    </button>
 
-<div>
-  <label>From Date:</label>
-  <input type="date" id="fromDate">
+  </div>
 
-  <label>To Date:</label>
-  <input type="date" id="toDate">
-
-  <button onclick="applyFilters()">
-    Apply Date Range
-  </button>
-
-  <button onclick="clearDateRange()">
-    Clear Date Range
-  </button>
-</div>
-
-  <div>
-  <h3>पुराने रिकॉर्ड Delete करें</h3>
-
-  <button onclick="deleteOldApplications(7)">
-    🗑️ Delete 7 Days Old
-  </button>
-
-  <button onclick="deleteOldApplications(14)">
-    🗑️ Delete 14 Days Old
-  </button>
-
-  <button onclick="deleteOldApplications(30)">
-    🗑️ Delete 30 Days Old
-  </button>
 </div>
 
   <p id="loading">Applications load हो रही हैं...</p>
