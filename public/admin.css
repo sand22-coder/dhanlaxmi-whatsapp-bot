@@ -31,6 +31,7 @@ h1 {
   border-radius: 10px;
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
 }
 
 
@@ -38,7 +39,6 @@ h1 {
 .summary-card:hover {
     cursor: pointer;
     transform: translateY(-8px);
-    translate: 1s;
 }
 
 .summary-card h3 {
