@@ -7,7 +7,7 @@ const adminToken =
 if (adminToken !== "admin_logged_in") {
 
   window.location.href =
-    "/login/login.html";
+    "/login";
 
 }
 
