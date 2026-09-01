@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const ADMIN_TOKEN = "admin_logged_in";
 const crypto = require("crypto");
 const db = require("./db");
 
@@ -193,47 +194,7 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
       return;
     }
 
-    // if (userMessage === "back" || userMessage === "2") {
-    //   if (session?.step === "waiting_for_custom_service") {
-    //     const category = session.category;
-    //     userSessions.delete(from);
-
-    //     if (category === "computer_academy") {
-    //       await sendComputerCoursesMenu(from);
-    //     } else if (category === "mp_online") {
-    //       await sendMPOnlineMenu(from);
-    //     }
-    //     return;
-    //   }
-
-    //   if (session?.step === "waiting_for_name") {
-    //     const category = session.category;
-    //     userSessions.delete(from);
-
-    //     if (category === "computer_academy") {
-    //       await sendComputerCoursesMenu(from);
-    //     } else if (category === "mp_online") {
-    //       await sendMPOnlineMenu(from);
-    //     }
-    //     return;
-    //   }
-
-    //   if (session?.step === "waiting_for_address") {
-    //     session.name = "";
-    //     session.step = "waiting_for_name";
-    //     userSessions.set(from, session);
-    //     await sendWhatsAppMessage(from, "👤 कृपया अपना पूरा नाम दोबारा लिखें।");
-    //     return;
-    //   }
-
-    //   if (session?.step === "waiting_for_confirmation") {
-    //     session.address = "";
-    //     session.step = "waiting_for_address";
-    //     userSessions.set(from, session);
-    //     await sendWhatsAppMessage(from, "📍 कृपया अपना Address दोबारा लिखें।");
-    //     return;
-    //   }
-    // }
+  
 
     // =========================
     // SESSION FLOW - CUSTOM SERVICE
@@ -452,6 +413,8 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
   }
 });
 
+
+
 const requiredEnv = [
   "DB_HOST",
   "DB_USER",
@@ -475,6 +438,8 @@ const PORT = process.env.PORT || 5000;
 const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
 const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
+
+
 
 
 //================================
@@ -504,6 +469,8 @@ async function callWhatsAppApi(body) {
   return data;
 }
 
+
+
 // ===============================
 // SEND WHATSAPP MESSAGE
 // ===============================
@@ -525,39 +492,9 @@ async function sendWhatsAppMessage(to, message) {
   }
 }
 
-// async function sendWhatsAppMessage(to, message) {
-//   const url = `https://graph.facebook.com/v26.0/${PHONE_NUMBER_ID}/messages`;
 
-//   try {
-//     const response = await fetch(url, {
-//       method: "POST",
 
-//       headers: {
-//         Authorization: `Bearer ${ACCESS_TOKEN}`,
-//         "Content-Type": "application/json",
-//       },
 
-//       body: JSON.stringify({
-//         messaging_product: "whatsapp",
-//         to: to,
-//         type: "text",
-//         text: {
-//           body: message,
-//         },
-//       }),
-//     });
-
-//     const data = await response.json();
-
-//     console.log("WhatsApp Send Response:");
-//     console.log(JSON.stringify(data, null, 2));
-
-//     return data;
-//   } catch (error) {
-//     console.error("WhatsApp Send Error:");
-//     console.error(error.message);
-//   }
-// }
 
 // ===============================
 // SEND CONFIRMATION BUTTONS
@@ -633,6 +570,10 @@ async function sendConfirmationButtons(to, session) {
     console.error(error.message);
   }
 }
+
+
+
+
 // ===============================
 // MAIN MENU back button
 // ===============================
@@ -671,6 +612,9 @@ async function sendResponseWithMainMenu(to, message) {
     console.error("Reply Error:", error.message);
   }
 }
+
+
+
 
 // ===============================
 // MAIN MENU - CLICKABLE LIST
@@ -751,6 +695,9 @@ async function sendMainMenu(to) {
     console.error(error.message);
   }
 }
+
+
+
 
 // ===============================
 // About Us
@@ -841,6 +788,10 @@ async function sendAboutUsMenu(to) {
     console.error(error.message);
   }
 }
+
+
+
+
 
 // ===============================
 // Computer course
@@ -948,6 +899,9 @@ async function sendComputerCoursesMenu(to) {
     console.error(error.message);
   }
 }
+
+
+
 
 // ===============================
 // MP ONLINE Services
@@ -1064,6 +1018,8 @@ async function sendMPOnlineMenu(to) {
   }
 }
 
+
+
 const RESPONSES = {
   // About Us
   whatsapp_group: `👥 *WhatsApp Group*\n\n
@@ -1169,6 +1125,10 @@ const SERVICE_NAMES = {
   mp_other: "Other",
 };
 
+
+
+
+
 // ===============================
 // DATABASE CONNECTION TEST
 // ===============================
@@ -1187,6 +1147,8 @@ async function testDatabaseConnection() {
 }
 
 testDatabaseConnection();
+
+
 
 // ===============================
 // START SERVER
@@ -1212,6 +1174,8 @@ app.get("/api/applications", async (req, res) => {
     });
   }
 });
+
+
 
 
 // UPDATE APPLICATIONS SET
@@ -1286,9 +1250,33 @@ app.put("/api/applications/:id/status", async (req, res) => {
 });
 
 
+
+//login API add
+
+app.post("/api/admin/login", (req, res) => {
+  const { username, password } = req.body;
+
+  if (
+    username === process.env.ADMIN_USERNAME &&
+    password === process.env.ADMIN_PASSWORD
+  ) {
+    return res.json({
+      success: true,
+      token: ADMIN_TOKEN,
+      message: "Login successful",
+    });
+  }
+
+  return res.status(401).json({
+    success: false,
+    message: "गलत Username या Password",
+  });
+});
+
+
+
+
 //Days ike base par DELETE API
-
-
 app.delete("/api/applications/delete-old/:days", async (req, res) => {
   try {
     const days = Number(req.params.days);

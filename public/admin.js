@@ -139,6 +139,9 @@ function renderApplications(applications) {
   renderMobileApplications(applications);
 }
 
+
+
+
 function renderMobileApplications(applications) {
   const mobileContainer = document.getElementById("mobileApplications");
 
@@ -350,6 +353,32 @@ document.getElementById("nextPage").addEventListener("click", () => {
   }
 });
 
+
+
+//Logout Function
+function logoutAdmin() {
+
+  const confirmed = confirm(
+    "क्या आप Logout करना चाहते हैं?"
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+
+  localStorage.removeItem(
+    "adminToken"
+  );
+
+
+  window.location.href =
+    "/login/login.html";
+}
+
+
+
+
 function updateDashboard(applications) {
   const total = applications.length;
 
@@ -550,6 +579,9 @@ async function deleteOldApplications(days) {
   }
 }
 
+
+
+
 // Single application delete
 async function deleteApplication(id) {
   const confirmed = confirm(
@@ -581,6 +613,8 @@ async function deleteApplication(id) {
     alert("Application delete करने में error आया");
   }
 }
+
+
 
 // Multiple applications delete
 async function deleteSelectedApplications() {
