@@ -206,6 +206,13 @@ function renderMobileApplications(applications) {
 
       </div>
 
+      <button
+  class="mobile-update-status-btn"
+  data-id="${application.id}"
+>
+  Update Status
+</button>
+
       <div class="application-card-actions">
 
   <button
@@ -732,26 +739,9 @@ document.addEventListener("click", async (event) => {
 
 
 
-document.addEventListener("click", async (event) => {
 
-  if (
-    !event.target.classList.contains(
-      "mobile-update-status-btn"
-    )
-  ) {
-    return;
-  }
-
-  const id = event.target.dataset.id;
-
-  const select = document.querySelector(
-    `.mobile-status-select[data-id="${id}"]`
-  );
-
-  const status = select.value;
-
+async function updateApplicationStatus(id, status) {
   try {
-
     const response = await fetch(
       `/api/applications/${id}/status`,
       {
@@ -770,31 +760,52 @@ document.addEventListener("click", async (event) => {
     const data = await response.json();
 
     if (data.success) {
-
       alert("Status successfully updated!");
 
       loadApplications();
-
     } else {
-
-      alert(
-        data.message || "Status update failed"
-      );
-
+      alert(data.message || "Status update failed");
     }
 
   } catch (error) {
-
-    console.error(
-      "MOBILE STATUS UPDATE ERROR:",
-      error
-    );
+    console.error("STATUS UPDATE ERROR:", error);
 
     alert("Status update failed!");
+  }
+}
 
+
+
+
+
+
+
+document.addEventListener("click", (event) => {
+
+  if (
+    event.target.classList.contains(
+      "mobile-update-status-btn"
+    )
+  ) {
+
+    const id = event.target.dataset.id;
+
+    const select = document.querySelector(
+      `.mobile-status-select[data-id="${id}"]`
+    );
+
+    const status = select.value;
+
+    updateApplicationStatus(id, status);
   }
 
 });
+
+
+
+
+
+
 
 
 // सबसे अंत में applications load करें
