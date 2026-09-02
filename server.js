@@ -1344,6 +1344,8 @@ app.get("/api/applications", async (req, res) => {
 
 
 
+
+
 // UPDATE APPLICATIONS SET
 
 app.put("/api/applications/:id/status", async (req, res) => {
@@ -1411,6 +1413,49 @@ app.put("/api/applications/:id/status", async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to update status",
+    });
+  }
+});
+
+
+
+
+// admin setup
+app.post("/api/admin/setup", async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Username और Password required हैं",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(
+      password,
+      10
+    );
+
+    await db.query(
+      `
+        INSERT INTO admins (username, password)
+        VALUES (?, ?)
+      `,
+      [username, hashedPassword]
+    );
+
+    return res.json({
+      success: true,
+      message: "Admin created successfully",
+    });
+
+  } catch (error) {
+    console.error("ADMIN SETUP ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
     });
   }
 });
@@ -1520,6 +1565,8 @@ app.delete("/api/applications/delete-old/:days", async (req, res) => {
 });
 
 
+
+
 //MULTIPLE DELETE API
 
 app.delete("/api/applications/delete-selected", async (req, res) => {
@@ -1556,9 +1603,9 @@ app.delete("/api/applications/delete-selected", async (req, res) => {
 });
 
 
+
+
 //DELETE API
-
-
 app.delete("/api/applications/:id", async (req, res) => {
   try {
     const { id } = req.params;
