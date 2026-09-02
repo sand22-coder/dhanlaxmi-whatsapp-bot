@@ -6,7 +6,7 @@ const db = require("./db");
 async function createFirstAdmin() {
   try {
     const username = "admin";
-    const password = "अपना-password-यहाँ-लिखो";
+    const password = "saketaTiwari";
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
