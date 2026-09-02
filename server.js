@@ -70,6 +70,22 @@ function verifyMetaSignature(req, res, next) {
   next();
 }
 
+
+
+app.post("/api/admin/logout", verifyAdmin, (req, res) => {
+  const adminToken = req.headers["x-admin-token"];
+
+  activeAdminTokens.delete(adminToken);
+
+  return res.json({
+    success: true,
+    message: "Logout successful",
+  });
+});
+
+
+
+
 // Home route
 app.get("/admin", (req, res) => {
   res.sendFile(
@@ -1466,12 +1482,16 @@ app.put("/api/applications/:id/status", async (req, res) => {
       });
     }
 
-    return res.json({
-      success: true,
-      token: ADMIN_TOKEN,
-      message: "Login successful",
-    });
 
+    const token = crypto.randomBytes(32).toString("hex");
+
+return res.json({
+  success: true,
+  token: token,
+  message: "Login successful",
+});
+
+    
   } catch (error) {
     console.error("ADMIN LOGIN ERROR:", error);
 

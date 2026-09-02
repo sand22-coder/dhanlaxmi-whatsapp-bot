@@ -17,8 +17,7 @@ if (adminToken !== "admin_logged_in") {
 
 
 //Logout Function
-function logoutAdmin() {
-
+async function logoutAdmin() {
   const confirmed = confirm(
     "क्या आप Logout करना चाहते हैं?"
   );
@@ -27,9 +26,18 @@ function logoutAdmin() {
     return;
   }
 
-  localStorage.removeItem(
-    "adminToken"
-  );
+  try {
+    await fetch("/api/admin/logout", {
+      method: "POST",
+      headers: {
+        "x-admin-token": adminToken,
+      },
+    });
+  } catch (error) {
+    console.error("LOGOUT ERROR:", error);
+  }
+
+  localStorage.removeItem("adminToken");
 
   window.location.replace("/login");
 }
@@ -67,9 +75,19 @@ async function loadApplications() {
 
     const loading = document.getElementById("loading");
 
-    if (loading) {
-      loading.textContent = "Applications load नहीं हो सकीं।";
-    }
+if (loading) {
+  loading.style.display = "block";
+
+  loading.innerHTML = `
+    <div>
+      Applications load नहीं हो सकीं।
+      <br><br>
+      <button onclick="loadApplications()">
+        Retry
+      </button>
+    </div>
+  `;
+}
   }
 }
 
@@ -88,10 +106,11 @@ function renderApplications(applications) {
   const applicationsToShow = applications.slice(startIndex, endIndex);
 
   if (applications.length === 0) {
-    noResults.style.display = "block";
-  } else {
-    noResults.style.display = "none";
-  }
+  noResults.style.display = "block";
+  noResults.textContent = "अभी कोई application उपलब्ध नहीं है।";
+} else {
+  noResults.style.display = "none";
+}
 
   applicationsToShow.forEach((application) => {
     const row = document.createElement("tr");

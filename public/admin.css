@@ -635,3 +635,365 @@ input[type="date"] {
   }
 
 }
+
+
+
+
+
+
+
+
+/* ================================
+   MOBILE RESPONSIVE ADMIN PANEL
+================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+
+/* ================================
+   HEADER
+================================ */
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 20px;
+  flex-wrap: wrap;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+
+/* ================================
+   DASHBOARD CARDS
+================================ */
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 15px;
+  padding: 20px;
+}
+
+.dashboard-card {
+  min-width: 0;
+}
+
+
+/* ================================
+   FILTER SECTION
+================================ */
+
+.filters {
+  width: 100%;
+  padding: 15px 20px;
+}
+
+.filters input,
+.filters select,
+.filters button {
+  max-width: 100%;
+}
+
+
+/* ================================
+   TABLE RESPONSIVE
+================================ */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  min-width: 900px;
+}
+
+
+/* ================================
+   MODAL RESPONSIVE
+================================ */
+
+.modal {
+  padding: 15px;
+}
+
+.modal-content {
+  width: min(600px, 100%);
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+
+/* ================================
+   MOBILE
+================================ */
+
+@media (max-width: 768px) {
+
+  body {
+    font-size: 14px;
+  }
+
+  /* Header */
+
+  .admin-header {
+    padding: 12px 15px;
+    align-items: stretch;
+  }
+
+  .admin-header h1 {
+    width: 100%;
+    text-align: center;
+    font-size: 20px;
+  }
+
+  .admin-header-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-header-actions button {
+    flex: 1;
+    min-height: 42px;
+  }
+
+
+  /* Dashboard */
+
+  .dashboard {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .dashboard-card {
+    padding: 15px 10px;
+  }
+
+
+  /* Filters */
+
+  .filters {
+    padding: 12px;
+  }
+
+  .filters input,
+  .filters select,
+  .filters button {
+    width: 100%;
+    min-height: 42px;
+  }
+
+
+  /* Search */
+
+  #searchInput {
+    width: 100%;
+    min-height: 42px;
+  }
+
+
+  /* Date range */
+
+  .date-range {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .date-range input {
+    width: 100%;
+  }
+
+
+  /* Table */
+
+  .table-container {
+    margin: 0 12px;
+    width: calc(100% - 24px);
+  }
+
+
+  /* Mobile application cards */
+
+  .mobile-card {
+    width: calc(100% - 24px);
+    margin: 10px 12px;
+    padding: 15px;
+    border-radius: 10px;
+  }
+
+  .mobile-card button {
+    min-height: 40px;
+  }
+
+
+  /* Pagination */
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .pagination button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+
+  /* Modal */
+
+  .modal {
+    padding: 10px;
+  }
+
+  .modal-content {
+    width: 100%;
+    max-height: 92vh;
+    padding: 18px;
+    border-radius: 12px;
+  }
+
+  .modal-close {
+    width: 38px;
+    height: 38px;
+  }
+
+
+  /* Change password */
+
+  #changePasswordForm {
+    width: 100%;
+  }
+
+  #changePasswordForm input {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  #changePasswordForm button[type="submit"] {
+    width: 100%;
+    min-height: 44px;
+  }
+
+}
+
+
+/* ================================
+   SMALL PHONES
+================================ */
+
+@media (max-width: 480px) {
+
+  .admin-header h1 {
+    font-size: 18px;
+  }
+
+  .admin-header-actions {
+    flex-direction: column;
+  }
+
+  .admin-header-actions button {
+    width: 100%;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .dashboard-card {
+    padding: 12px 8px;
+  }
+
+  .mobile-card {
+    padding: 12px;
+  }
+
+  .modal-content {
+    padding: 15px;
+  }
+
+}
+
+
+
+
+
+
+
+
+
+
+/* ================================
+   LOADING / ERROR / EMPTY STATES
+================================ */
+
+.admin-state {
+  width: 100%;
+  padding: 30px 20px;
+  text-align: center;
+  font-size: 16px;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+.admin-loading {
+  font-weight: 500;
+}
+
+.admin-error {
+  font-weight: 500;
+}
+
+.admin-empty {
+  font-weight: 500;
+}
+
+.admin-state button {
+  margin-top: 12px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+  .admin-state {
+    padding: 25px 12px;
+    font-size: 14px;
+    margin: 10px 0;
+  }
+
+}
