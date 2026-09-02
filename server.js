@@ -86,6 +86,18 @@ app.post("/api/admin/logout", verifyAdmin, (req, res) => {
 
 
 
+app.get("/login", (req, res) => {
+  res.sendFile(
+    path.join(
+      __dirname,
+      "public",
+      "login_page",
+      "login.html"
+    )
+  );
+});
+
+
 
 // Home route
 app.get("/admin", (req, res) => {
