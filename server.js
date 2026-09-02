@@ -27,18 +27,6 @@ function verifyAdmin(req, res, next) {
 
 
 
-const ADMIN_TOKEN = "admin_logged_in";
-
-app.get("/login", (req, res) => {
-  res.sendFile(
-    path.join(
-      __dirname,
-      "public",
-      "login_page",
-      "login.html"
-    )
-  );
-});
 
 
 app.use(
