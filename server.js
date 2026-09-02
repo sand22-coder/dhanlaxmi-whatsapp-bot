@@ -1407,6 +1407,45 @@ app.post("/api/admin/login", async (req, res) => {
 
 
 
+app.post("/api/admin/setup", async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const sql = `
+      INSERT INTO admins (username, password)
+      VALUES (?, ?)
+    `;
+
+    db.query(
+      sql,
+      [username, hashedPassword],
+      (error, result) => {
+        if (error) {
+          return res.status(500).json({
+            success: false,
+            message: error.message,
+          });
+        }
+
+        return res.json({
+          success: true,
+          message: "First admin created successfully",
+        });
+      }
+    );
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+});
+
+
+
 //Days ike base par DELETE API
 app.delete("/api/applications/delete-old/:days", async (req, res) => {
   try {
