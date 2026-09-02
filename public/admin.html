@@ -24,16 +24,27 @@
 
 
 
-  <div class="admin-header">
+<div class="admin-header">
 
-    <h1>Dhanlaxmi Whatshap chatbot</h1>
+  <h1>Dhanlaxmi Whatshap chatbot</h1>
 
-  <button
-    id="logoutButton"
-    onclick="logoutAdmin()"
-  >
-    Logout
-  </button>
+  <div class="admin-header-actions">
+
+    <button
+      id="changePasswordButton"
+      onclick="openChangePasswordModal()"
+    >
+      🔐 Change Password
+    </button>
+
+    <button
+      id="logoutButton"
+      onclick="logoutAdmin()"
+    >
+      Logout
+    </button>
+
+  </div>
 
 </div>
 
@@ -223,6 +234,60 @@
     <h2>Application Details</h2>
 
     <div id="applicationDetails"></div>
+
+  </div>
+
+</div>
+
+<div id="changePasswordModal" class="modal">
+
+  <div class="modal-content">
+
+    <button
+      class="modal-close"
+      onclick="closeChangePasswordModal()"
+    >
+      ×
+    </button>
+
+    <h2>Change Password</h2>
+
+    <form id="changePasswordForm">
+
+      <label>Current Password</label>
+
+      <input
+        type="password"
+        id="currentPassword"
+        placeholder="Current password डालें"
+        required
+      >
+
+      <label>New Password</label>
+
+      <input
+        type="password"
+        id="newPassword"
+        placeholder="New password डालें"
+        required
+      >
+
+      <label>Confirm New Password</label>
+
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="New password दोबारा डालें"
+        required
+      >
+
+      <button type="submit">
+        Change Password
+      </button>
+
+      <p id="changePasswordMessage"></p>
+
+    </form>
 
   </div>
 

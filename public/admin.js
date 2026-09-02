@@ -765,6 +765,161 @@ setInterval(() => {
   loadApplications();
 }, 30000);
 
+
+
+// ================================
+// CHANGE PASSWORD MODAL
+// ================================
+
+function openChangePasswordModal() {
+  const modal = document.getElementById(
+    "changePasswordModal"
+  );
+
+  modal.style.display = "flex";
+}
+
+
+function closeChangePasswordModal() {
+  const modal = document.getElementById(
+    "changePasswordModal"
+  );
+
+  modal.style.display = "none";
+
+  document
+    .getElementById("changePasswordForm")
+    .reset();
+
+  document.getElementById(
+    "changePasswordMessage"
+  ).textContent = "";
+}
+
+
+// ================================
+// CHANGE PASSWORD FORM
+// ================================
+
+const changePasswordForm = document.getElementById(
+  "changePasswordForm"
+);
+
+if (changePasswordForm) {
+
+  changePasswordForm.addEventListener(
+    "submit",
+    async (event) => {
+
+      event.preventDefault();
+
+      const currentPassword =
+        document
+          .getElementById("currentPassword")
+          .value;
+
+      const newPassword =
+        document
+          .getElementById("newPassword")
+          .value;
+
+      const confirmPassword =
+        document
+          .getElementById("confirmPassword")
+          .value;
+
+      const message = document.getElementById(
+        "changePasswordMessage"
+      );
+
+
+      // New password match check
+      if (newPassword !== confirmPassword) {
+
+        message.textContent =
+          "New Password और Confirm Password match नहीं कर रहे हैं।";
+
+        return;
+      }
+
+
+      // Empty password check
+      if (!currentPassword || !newPassword) {
+
+        message.textContent =
+          "सभी password fields भरें।";
+
+        return;
+      }
+
+
+      message.textContent =
+        "Password बदल रहा है...";
+
+
+      try {
+
+        const response = await fetch(
+          "/api/admin/change-password",
+          {
+            method: "PUT",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              currentPassword,
+              newPassword,
+            }),
+          }
+        );
+
+
+        const data = await response.json();
+
+
+        if (data.success) {
+
+          message.textContent =
+            "Password successfully changed!";
+
+          document
+            .getElementById("changePasswordForm")
+            .reset();
+
+
+          // 2 seconds बाद modal बंद
+          setTimeout(() => {
+
+            closeChangePasswordModal();
+
+          }, 2000);
+
+        } else {
+
+          message.textContent =
+            data.message || "Password change failed";
+
+        }
+
+      } catch (error) {
+
+        console.error(
+          "CHANGE PASSWORD ERROR:",
+          error
+        );
+
+        message.textContent =
+          "Password बदलने में error आया।";
+
+      }
+
+    }
+  );
+
+}
+
 // let allApplications = [];
 
 // async function loadApplications() {
