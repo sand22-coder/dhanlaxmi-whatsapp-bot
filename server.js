@@ -1333,26 +1333,77 @@ app.put("/api/applications/:id/status", async (req, res) => {
 
 //login API add
 
-app.post("/api/admin/login", (req, res) => {
-  const { username, password } = req.body;
+app.post("/api/admin/login", async (req, res) => {
+  try {
+    const { username, password } = req.body;
 
-  if (
-    username === process.env.ADMIN_USERNAME &&
-    password === process.env.ADMIN_PASSWORD
-  ) {
-    return res.json({
-      success: true,
-      token: ADMIN_TOKEN,
-      message: "Login successful",
+    // Check empty fields
+    if (!username || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Username और Password required हैं",
+      });
+    }
+
+    // Database में username खोजें
+    const sql = `
+      SELECT *
+      FROM admins
+      WHERE username = ?
+      LIMIT 1
+    `;
+
+    db.query(sql, [username], async (error, results) => {
+      if (error) {
+        console.error("ADMIN LOGIN DATABASE ERROR:", error);
+
+        return res.status(500).json({
+          success: false,
+          message: "Database error",
+        });
+      }
+
+      // Username नहीं मिला
+      if (results.length === 0) {
+        return res.status(401).json({
+          success: false,
+          message: "गलत Username या Password",
+        });
+      }
+
+      const admin = results[0];
+
+      // Hashed password check
+      const passwordMatch = await bcrypt.compare(
+        password,
+        admin.password
+      );
+
+      // Password गलत है
+      if (!passwordMatch) {
+        return res.status(401).json({
+          success: false,
+          message: "गलत Username या Password",
+        });
+      }
+
+      // Login successful
+      return res.json({
+        success: true,
+        token: ADMIN_TOKEN,
+        message: "Login successful",
+      });
+    });
+
+  } catch (error) {
+    console.error("ADMIN LOGIN ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
     });
   }
-
-  return res.status(401).json({
-    success: false,
-    message: "गलत Username या Password",
-  });
 });
-
 
 
 
