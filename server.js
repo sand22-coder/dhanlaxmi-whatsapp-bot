@@ -101,14 +101,10 @@ app.put("/api/admin/change-password", async (req, res) => {
     }
 
     const [results] = await db.query(
-      `
-        SELECT *
-        FROM admins
-        LIMIT 1
-      `
+      "SELECT * FROM admins LIMIT 1"
     );
 
-    if (!results || results.length === 0) {
+    if (results.length === 0) {
       return res.status(404).json({
         success: false,
         message: "Admin नहीं मिला",
