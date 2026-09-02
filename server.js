@@ -1355,7 +1355,7 @@ console.log("ABOUT TO START SERVER");
 
 // Add applications API
 
-app.get("/api/applications",verifyAdmin, async (req, res) => {
+app.get("/api/applications", verifyAdmin, async (req, res) => {
   try {
     const [rows] = await db.query(
       "SELECT * FROM applications ORDER BY created_at DESC"
@@ -1497,6 +1497,8 @@ app.put("/api/applications/:id/status", async (req, res) => {
 
 
     const token = crypto.randomBytes(32).toString("hex");
+
+    activeAdminTokens.add(token);
 
 return res.json({
   success: true,
