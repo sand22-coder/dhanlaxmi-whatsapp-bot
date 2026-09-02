@@ -15,13 +15,13 @@ app.use(express.static("public"));
 function verifyAdmin(req, res, next) {
   const adminToken = req.headers["x-admin-token"];
 
-  if (adminToken || !activeAdminTokens.has(adminToken)) {
+  if (!adminToken || !activeAdminTokens.has(adminToken)) {
     return res.status(401).json({
       success: false,
       message: "Unauthorized",
     });
   }
-  
+
   next();
 }
 
