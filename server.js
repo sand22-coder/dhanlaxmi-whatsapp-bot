@@ -3,7 +3,6 @@ require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const bcrypt = require("bcryptjs");
-const ADMIN_TOKEN = "admin_logged_in";
 const crypto = require("crypto");
 const db = require("./db");
 
@@ -11,6 +10,24 @@ const app = express();
 app.use(express.static("public"));
 
 
+
+function verifyAdmin(req, res, next) {
+  const adminToken = req.headers["x-admin-token"];
+
+  if (adminToken !== ADMIN_TOKEN) {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized",
+    });
+  }
+  
+  next();
+}
+
+
+
+
+const ADMIN_TOKEN = "admin_logged_in";
 
 app.get("/login", (req, res) => {
   res.sendFile(
@@ -1321,7 +1338,7 @@ console.log("ABOUT TO START SERVER");
 
 // Add applications API
 
-app.get("/api/applications", async (req, res) => {
+app.get("/api/applications",verifyAdmin, async (req, res) => {
   try {
     const [rows] = await db.query(
       "SELECT * FROM applications ORDER BY created_at DESC"

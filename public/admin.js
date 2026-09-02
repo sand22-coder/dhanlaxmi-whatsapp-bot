@@ -40,7 +40,12 @@ function logoutAdmin() {
 // सभी applications load करना
 async function loadApplications() {
   try {
-    const response = await fetch("/api/applications");
+
+    const response = await fetch("/api/applications", {
+      headers: {
+      "x-admin-token": adminToken,
+      },
+    });
 
     const applications = await response.json();
 
@@ -568,9 +573,12 @@ async function deleteOldApplications(days) {
 
   try {
     const response = await fetch(`/api/applications/delete-old/${days}`, {
-      method: "DELETE",
-    });
+  method: "DELETE",
 
+  headers: {
+    "x-admin-token": adminToken,
+  },
+});
     const result = await response.json();
 
     if (!response.ok) {
@@ -603,8 +611,12 @@ async function deleteApplication(id) {
 
   try {
     const response = await fetch(`/api/applications/${id}`, {
-      method: "DELETE",
-    });
+  method: "DELETE",
+
+  headers: {
+    "x-admin-token": adminToken,
+  },
+});
 
     const result = await response.json();
 
@@ -649,8 +661,9 @@ async function deleteSelectedApplications() {
       method: "DELETE",
 
       headers: {
-        "Content-Type": "application/json",
-      },
+  "Content-Type": "application/json",
+  "x-admin-token": adminToken,
+},
 
       body: JSON.stringify({ ids }),
     });
@@ -690,6 +703,8 @@ document.addEventListener("click", async (event) => {
 
       headers: {
         "Content-Type": "application/json",
+        "x-admin-token": adminToken,
+
       },
 
       body: JSON.stringify({
@@ -723,6 +738,8 @@ async function updateApplicationStatus(id, status) {
 
       headers: {
         "Content-Type": "application/json",
+        "x-admin-token": adminToken,
+
       },
 
       body: JSON.stringify({
@@ -869,6 +886,8 @@ if (changePasswordForm) {
 
             headers: {
               "Content-Type": "application/json",
+              "x-admin-token": adminToken,
+
             },
 
             body: JSON.stringify({
