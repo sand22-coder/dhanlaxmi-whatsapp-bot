@@ -1333,11 +1333,10 @@ app.put("/api/applications/:id/status", async (req, res) => {
 
 //login API add
 
-app.post("/api/admin/login", async (req, res) => {
+  app.post("/api/admin/login", async (req, res) => {
   try {
     const { username, password } = req.body;
 
-    // Check empty fields
     if (!username || !password) {
       return res.status(400).json({
         success: false,
@@ -1345,7 +1344,6 @@ app.post("/api/admin/login", async (req, res) => {
       });
     }
 
-    // Database में username खोजें
     const sql = `
       SELECT *
       FROM admins
@@ -1363,8 +1361,7 @@ app.post("/api/admin/login", async (req, res) => {
         });
       }
 
-      // Username नहीं मिला
-      if (results.length === 0) {
+      if (!results || results.length === 0) {
         return res.status(401).json({
           success: false,
           message: "गलत Username या Password",
@@ -1373,13 +1370,11 @@ app.post("/api/admin/login", async (req, res) => {
 
       const admin = results[0];
 
-      // Hashed password check
       const passwordMatch = await bcrypt.compare(
         password,
         admin.password
       );
 
-      // Password गलत है
       if (!passwordMatch) {
         return res.status(401).json({
           success: false,
@@ -1387,12 +1382,12 @@ app.post("/api/admin/login", async (req, res) => {
         });
       }
 
-      // Login successful
       return res.json({
         success: true,
-        token: ADMIN_TOKEN,
+        token: "admin_logged_in",
         message: "Login successful",
       });
+
     });
 
   } catch (error) {
@@ -1407,42 +1402,7 @@ app.post("/api/admin/login", async (req, res) => {
 
 
 
-app.post("/api/admin/setup", async (req, res) => {
-  try {
-    const { username, password } = req.body;
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const sql = `
-      INSERT INTO admins (username, password)
-      VALUES (?, ?)
-    `;
-
-    db.query(
-      sql,
-      [username, hashedPassword],
-      (error, result) => {
-        if (error) {
-          return res.status(500).json({
-            success: false,
-            message: error.message,
-          });
-        }
-
-        return res.json({
-          success: true,
-          message: "First admin created successfully",
-        });
-      }
-    );
-
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
-});
 
 
 
