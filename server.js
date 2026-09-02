@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const path = require("path");
+const bcrypt = require("bcryptjs");
 const ADMIN_TOKEN = "admin_logged_in";
 const crypto = require("crypto");
 const db = require("./db");
@@ -73,6 +74,64 @@ app.get("/admin", (req, res) => {
       "admin.html"
     )
   );
+});
+
+
+app.post("/api/admin/create", async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Username और Password required हैं",
+      });
+    }
+
+    // Password को hash करना
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const sql = `
+      INSERT INTO admins (username, password)
+      VALUES (?, ?)
+    `;
+
+    db.query(
+      sql,
+      [username, hashedPassword],
+      (error, result) => {
+        if (error) {
+          console.error("ADMIN CREATE ERROR:", error);
+
+          if (error.code === "ER_DUP_ENTRY") {
+            return res.status(400).json({
+              success: false,
+              message: "यह username पहले से मौजूद है",
+            });
+          }
+
+          return res.status(500).json({
+            success: false,
+            message: "Admin create नहीं हो सका",
+          });
+        }
+
+        return res.json({
+          success: true,
+          message: "Admin successfully created",
+          adminId: result.insertId,
+        });
+      }
+    );
+
+  } catch (error) {
+    console.error("ADMIN CREATE ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
 });
 
 // ===============================

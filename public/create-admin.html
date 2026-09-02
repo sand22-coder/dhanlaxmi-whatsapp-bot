@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Create Admin</title>
+</head>
+
+<body>
+
+  <h1>Create First Admin</h1>
+
+  <form id="createAdminForm">
+
+    <div>
+      <label>Username</label>
+
+      <input
+        type="text"
+        id="username"
+        placeholder="Enter username"
+        required
+      >
+    </div>
+
+    <br>
+
+    <div>
+      <label>Password</label>
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter password"
+        required
+      >
+    </div>
+
+    <br>
+
+    <button type="submit">
+      Create Admin
+    </button>
+
+  </form>
+
+
+  <p id="message"></p>
+
+
+  <script>
+    const createAdminForm =
+      document.getElementById("createAdminForm");
+
+    const message =
+      document.getElementById("message");
+
+
+    createAdminForm.addEventListener(
+      "submit",
+      async (event) => {
+
+        event.preventDefault();
+
+
+        const username =
+          document
+            .getElementById("username")
+            .value
+            .trim();
+
+
+        const password =
+          document
+            .getElementById("password")
+            .value;
+
+
+        try {
+
+          const response = await fetch(
+            "/api/admin/create",
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type": "application/json",
+              },
+
+              body: JSON.stringify({
+                username,
+                password,
+              }),
+            }
+          );
+
+
+          const data = await response.json();
+
+
+          if (data.success) {
+
+            message.textContent =
+              "Admin successfully created! अब Login कर सकते हैं।";
+
+            createAdminForm.reset();
+
+          } else {
+
+            message.textContent =
+              data.message || "Admin create नहीं हुआ";
+
+          }
+
+        } catch (error) {
+
+          console.error(
+            "CREATE ADMIN ERROR:",
+            error
+          );
+
+          message.textContent =
+            "Server से connection नहीं हो सका।";
+
+        }
+
+      }
+    );
+  </script>
+
+</body>
+</html>
