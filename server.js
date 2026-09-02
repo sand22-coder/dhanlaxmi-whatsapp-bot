@@ -86,7 +86,6 @@ app.put("/api/admin/change-password", async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
-    // Check empty fields
     if (!currentPassword || !newPassword) {
       return res.status(400).json({
         success: false,
@@ -94,7 +93,6 @@ app.put("/api/admin/change-password", async (req, res) => {
       });
     }
 
-    // Password थोड़ा सुरक्षित होना चाहिए
     if (newPassword.length < 6) {
       return res.status(400).json({
         success: false,
@@ -102,84 +100,52 @@ app.put("/api/admin/change-password", async (req, res) => {
       });
     }
 
-    // Database से admin प्राप्त करें
-    const selectSql = `
-      SELECT *
-      FROM admins
-      LIMIT 1
-    `;
+    const [results] = await db.query(
+      `
+        SELECT *
+        FROM admins
+        LIMIT 1
+      `
+    );
 
-    db.query(selectSql, async (error, results) => {
-      if (error) {
-        console.error(
-          "CHANGE PASSWORD DATABASE ERROR:",
-          error
-        );
+    if (!results || results.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Admin नहीं मिला",
+      });
+    }
 
-        return res.status(500).json({
-          success: false,
-          message: "Database error",
-        });
-      }
+    const admin = results[0];
 
-      // Admin नहीं मिला
-      if (!results || results.length === 0) {
-        return res.status(404).json({
-          success: false,
-          message: "Admin नहीं मिला",
-        });
-      }
+    const passwordMatch = await bcrypt.compare(
+      currentPassword,
+      admin.password
+    );
 
-      const admin = results[0];
+    if (!passwordMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Current Password गलत है",
+      });
+    }
 
-      // Current password verify करें
-      const passwordMatch = await bcrypt.compare(
-        currentPassword,
-        admin.password
-      );
+    const hashedPassword = await bcrypt.hash(
+      newPassword,
+      10
+    );
 
-      if (!passwordMatch) {
-        return res.status(401).json({
-          success: false,
-          message: "Current Password गलत है",
-        });
-      }
-
-      // New password को hash करें
-      const hashedPassword = await bcrypt.hash(
-        newPassword,
-        10
-      );
-
-      // Database में password update करें
-      const updateSql = `
+    await db.query(
+      `
         UPDATE admins
         SET password = ?
         WHERE id = ?
-      `;
+      `,
+      [hashedPassword, admin.id]
+    );
 
-      db.query(
-        updateSql,
-        [hashedPassword, admin.id],
-        (updateError) => {
-          if (updateError) {
-            console.error(
-              "PASSWORD UPDATE ERROR:",
-              updateError
-            );
-
-            return res.status(500).json({
-              success: false,
-              message: "Password update नहीं हो सका",
-            });
-          }
-
-          return res.json({
-            success: true,
-            message: "Password successfully changed",
-          });
-        }
-      );
+    return res.json({
+      success: true,
+      message: "Password successfully changed",
     });
 
   } catch (error) {
@@ -194,7 +160,6 @@ app.put("/api/admin/change-password", async (req, res) => {
     });
   }
 });
-
 
 
 
@@ -1465,50 +1430,41 @@ app.put("/api/applications/:id/status", async (req, res) => {
       });
     }
 
-    const sql = `
-      SELECT *
-      FROM admins
-      WHERE username = ?
-      LIMIT 1
-    `;
+    const [results] = await db.query(
+      `
+        SELECT *
+        FROM admins
+        WHERE username = ?
+        LIMIT 1
+      `,
+      [username]
+    );
 
-    db.query(sql, [username], async (error, results) => {
-      if (error) {
-        console.error("ADMIN LOGIN DATABASE ERROR:", error);
-
-        return res.status(500).json({
-          success: false,
-          message: "Database error",
-        });
-      }
-
-      if (!results || results.length === 0) {
-        return res.status(401).json({
-          success: false,
-          message: "गलत Username या Password",
-        });
-      }
-
-      const admin = results[0];
-
-      const passwordMatch = await bcrypt.compare(
-        password,
-        admin.password
-      );
-
-      if (!passwordMatch) {
-        return res.status(401).json({
-          success: false,
-          message: "गलत Username या Password",
-        });
-      }
-
-      return res.json({
-        success: true,
-        token: "admin_logged_in",
-        message: "Login successful",
+    if (!results || results.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: "गलत Username या Password",
       });
+    }
 
+    const admin = results[0];
+
+    const passwordMatch = await bcrypt.compare(
+      password,
+      admin.password
+    );
+
+    if (!passwordMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "गलत Username या Password",
+      });
+    }
+
+    return res.json({
+      success: true,
+      token: ADMIN_TOKEN,
+      message: "Login successful",
     });
 
   } catch (error) {

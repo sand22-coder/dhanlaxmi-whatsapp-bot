@@ -713,6 +713,9 @@ document.addEventListener("click", async (event) => {
   }
 });
 
+
+
+
 async function updateApplicationStatus(id, status) {
   try {
     const response = await fetch(`/api/applications/${id}/status`, {
