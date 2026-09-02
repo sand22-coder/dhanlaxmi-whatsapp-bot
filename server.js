@@ -4,6 +4,7 @@ const express = require("express");
 const path = require("path");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
+const activeAdminTokens = new Set();
 const db = require("./db");
 
 const app = express();
@@ -14,7 +15,7 @@ app.use(express.static("public"));
 function verifyAdmin(req, res, next) {
   const adminToken = req.headers["x-admin-token"];
 
-  if (adminToken !== ADMIN_TOKEN) {
+  if (adminToken || !activeAdminTokens.has(adminToken)) {
     return res.status(401).json({
       success: false,
       message: "Unauthorized",
