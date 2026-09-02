@@ -10,7 +10,7 @@ let filteredApplications = [];
 const adminToken =
   localStorage.getItem("adminToken");
 
-if (adminToken !== "admin_logged_in") {
+if (!adminToken) {
   window.location.href = "/login";
 }
 
