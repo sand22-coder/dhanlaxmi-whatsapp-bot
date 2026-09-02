@@ -1420,47 +1420,6 @@ app.put("/api/applications/:id/status", async (req, res) => {
 
 
 
-// admin setup
-app.post("/api/admin/setup", async (req, res) => {
-  try {
-    const { username, password } = req.body;
-
-    if (!username || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Username और Password required हैं",
-      });
-    }
-
-    const hashedPassword = await bcrypt.hash(
-      password,
-      10
-    );
-
-    await db.query(
-      `
-        INSERT INTO admins (username, password)
-        VALUES (?, ?)
-      `,
-      [username, hashedPassword]
-    );
-
-    return res.json({
-      success: true,
-      message: "Admin created successfully",
-    });
-
-  } catch (error) {
-    console.error("ADMIN SETUP ERROR:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
-});
-
-
 
 //login API add
 
