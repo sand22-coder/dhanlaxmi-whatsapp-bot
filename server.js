@@ -1148,16 +1148,16 @@ const RESPONSES = {
   // About Us
   whatsapp_group: `👥 *WhatsApp Group*\n\n
     हमारे WhatsApp Group से जुड़ें:\n
-    https://chat.whatsapp.com/GLdxiHXE4TcDVDpCFICm38`,
+    https://chat.whatsapp.com/GLdxiHXE4TcDVDpCFICm38 \n मेन्यू पर जाने के लिए 'menu' type करें।`,
 
-  website: `🌐 *Website*\n\nSorry, website coming soon.`,
+  website: `🌐 *Website*\n\nSorry, website coming soon \n मेन्यू पर जाने के लिए 'menu' type करें।.`,
 
-  call: `📞 *Contact Us*\n\n+91 7509795279 & 8305137492`,
+  call: `📞 *Contact Us*\n\n+91 7509795279 & 8305137492 \n मेन्यू पर जाने के लिए 'menu' type करें।`,
 
   instagram: `📸 *Instagram*\n\n
-    https://www.instagram.com/dhanlaxmi_computer_007k?igsi=MW83cXNjZzA2NHB1cg==`,
+    https://www.instagram.com/dhanlaxmi_computer_007k?igsi=MW83cXNjZzA2NHB1cg== \n मेन्यू पर जाने के लिए 'menu' type करें।`,
 
-  email: `📧 *Email*\n\ndhanlaxmimponline@gmail.com`,
+  email: `📧 *Email*\n\ndhanlaxmimponline@gmail.com \n मेन्यू पर जाने के लिए 'menu' type करें।`,
 
   other_service: `📝 कृपया बताएं आपको कौन-सी service चाहिए। \n\n
     अपनी आवश्यक service का नाम लिखें।`,
