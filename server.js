@@ -10,8 +10,6 @@ const db = require("./db");
 const app = express();
 app.use(express.static("public"));
 
-
-
 function verifyAdmin(req, res, next) {
   const adminToken = req.headers["x-admin-token"];
 
@@ -24,11 +22,6 @@ function verifyAdmin(req, res, next) {
 
   next();
 }
-
-
-
-
-
 
 app.use(
   express.json({
@@ -71,8 +64,6 @@ function verifyMetaSignature(req, res, next) {
   next();
 }
 
-
-
 app.post("/api/admin/logout", verifyAdmin, (req, res) => {
   const adminToken = req.headers["x-admin-token"];
 
@@ -84,33 +75,14 @@ app.post("/api/admin/logout", verifyAdmin, (req, res) => {
   });
 });
 
-
-
 app.get("/login", (req, res) => {
-  res.sendFile(
-    path.join(
-      __dirname,
-      "public",
-      "login_page",
-      "login.html"
-    )
-  );
+  res.sendFile(path.join(__dirname, "public", "login_page", "login.html"));
 });
-
-
 
 // Home route
 app.get("/admin", (req, res) => {
-  res.sendFile(
-    path.join(
-      __dirname,
-      "public",
-      "admin.html"
-    )
-  );
+  res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
-
-
 
 // ================================
 // CHANGE ADMIN PASSWORD
@@ -134,9 +106,7 @@ app.put("/api/admin/change-password", async (req, res) => {
       });
     }
 
-    const [results] = await db.query(
-      "SELECT * FROM admins LIMIT 1"
-    );
+    const [results] = await db.query("SELECT * FROM admins LIMIT 1");
 
     if (results.length === 0) {
       return res.status(404).json({
@@ -147,10 +117,7 @@ app.put("/api/admin/change-password", async (req, res) => {
 
     const admin = results[0];
 
-    const passwordMatch = await bcrypt.compare(
-      currentPassword,
-      admin.password
-    );
+    const passwordMatch = await bcrypt.compare(currentPassword, admin.password);
 
     if (!passwordMatch) {
       return res.status(401).json({
@@ -159,10 +126,7 @@ app.put("/api/admin/change-password", async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(
-      newPassword,
-      10
-    );
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
 
     await db.query(
       `
@@ -170,19 +134,15 @@ app.put("/api/admin/change-password", async (req, res) => {
         SET password = ?
         WHERE id = ?
       `,
-      [hashedPassword, admin.id]
+      [hashedPassword, admin.id],
     );
 
     return res.json({
       success: true,
       message: "Password successfully changed",
     });
-
   } catch (error) {
-    console.error(
-      "CHANGE PASSWORD ERROR:",
-      error
-    );
+    console.error("CHANGE PASSWORD ERROR:", error);
 
     return res.status(500).json({
       success: false,
@@ -190,8 +150,6 @@ app.put("/api/admin/change-password", async (req, res) => {
     });
   }
 });
-
-
 
 app.post("/api/admin/create", async (req, res) => {
   try {
@@ -212,34 +170,29 @@ app.post("/api/admin/create", async (req, res) => {
       VALUES (?, ?)
     `;
 
-    db.query(
-      sql,
-      [username, hashedPassword],
-      (error, result) => {
-        if (error) {
-          console.error("ADMIN CREATE ERROR:", error);
+    db.query(sql, [username, hashedPassword], (error, result) => {
+      if (error) {
+        console.error("ADMIN CREATE ERROR:", error);
 
-          if (error.code === "ER_DUP_ENTRY") {
-            return res.status(400).json({
-              success: false,
-              message: "यह username पहले से मौजूद है",
-            });
-          }
-
-          return res.status(500).json({
+        if (error.code === "ER_DUP_ENTRY") {
+          return res.status(400).json({
             success: false,
-            message: "Admin create नहीं हो सका",
+            message: "यह username पहले से मौजूद है",
           });
         }
 
-        return res.json({
-          success: true,
-          message: "Admin successfully created",
-          adminId: result.insertId,
+        return res.status(500).json({
+          success: false,
+          message: "Admin create नहीं हो सका",
         });
       }
-    );
 
+      return res.json({
+        success: true,
+        message: "Admin successfully created",
+        adminId: result.insertId,
+      });
+    });
   } catch (error) {
     console.error("ADMIN CREATE ERROR:", error);
 
@@ -378,10 +331,8 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
       // User ko wahi service-selection menu par wapas bhejo
       if (category === "computer_academy") {
         await sendComputerCoursesMenu(from);
-
       } else if (category === "mp_online") {
         await sendMPOnlineMenu(from);
-
       } else {
         // Agar category nahi mili to safe fallback
         await sendMainMenu(from);
@@ -389,8 +340,6 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
 
       return;
     }
-
-  
 
     // =========================
     // SESSION FLOW - CUSTOM SERVICE
@@ -523,6 +472,14 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
     if (userMessage === "about_us") {
       await sendAboutUsMenu(from);
       return;
+    } else if (
+      ["whatsapp_group", "website", "call", "instagram", "email"].includes(
+        userMessage,
+      )
+    ) {
+      await sendWhatsAppMessage(from, RESPONSES[userMessage]);
+
+      return;
     } else if (userMessage === "computer_academy") {
       await sendComputerCoursesMenu(from);
       return;
@@ -609,8 +566,6 @@ app.post("/webhook", verifyMetaSignature, async (req, res) => {
   }
 });
 
-
-
 const requiredEnv = [
   "DB_HOST",
   "DB_USER",
@@ -634,9 +589,6 @@ const PORT = process.env.PORT || 5000;
 const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
 const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
-
-
-
 
 //================================
 // Call Whatsapp Api
@@ -665,8 +617,6 @@ async function callWhatsAppApi(body) {
   return data;
 }
 
-
-
 // ===============================
 // SEND WHATSAPP MESSAGE
 // ===============================
@@ -687,10 +637,6 @@ async function sendWhatsAppMessage(to, message) {
     throw error;
   }
 }
-
-
-
-
 
 // ===============================
 // SEND CONFIRMATION BUTTONS
@@ -767,9 +713,6 @@ async function sendConfirmationButtons(to, session) {
   }
 }
 
-
-
-
 // ===============================
 // MAIN MENU back button
 // ===============================
@@ -808,9 +751,6 @@ async function sendResponseWithMainMenu(to, message) {
     console.error("Reply Error:", error.message);
   }
 }
-
-
-
 
 // ===============================
 // MAIN MENU - CLICKABLE LIST
@@ -891,9 +831,6 @@ async function sendMainMenu(to) {
     console.error(error.message);
   }
 }
-
-
-
 
 // ===============================
 // About Us
@@ -984,10 +921,6 @@ async function sendAboutUsMenu(to) {
     console.error(error.message);
   }
 }
-
-
-
-
 
 // ===============================
 // Computer course
@@ -1095,9 +1028,6 @@ async function sendComputerCoursesMenu(to) {
     console.error(error.message);
   }
 }
-
-
-
 
 // ===============================
 // MP ONLINE Services
@@ -1214,8 +1144,6 @@ async function sendMPOnlineMenu(to) {
   }
 }
 
-
-
 const RESPONSES = {
   // About Us
   whatsapp_group: `👥 *WhatsApp Group*\n\n
@@ -1321,10 +1249,6 @@ const SERVICE_NAMES = {
   mp_other: "Other",
 };
 
-
-
-
-
 // ===============================
 // DATABASE CONNECTION TEST
 // ===============================
@@ -1344,21 +1268,18 @@ async function testDatabaseConnection() {
 
 testDatabaseConnection();
 
-
-
 // ===============================
 // START SERVER
 // ===============================
 
 console.log("ABOUT TO START SERVER");
 
-
 // Add applications API
 
 app.get("/api/applications", verifyAdmin, async (req, res) => {
   try {
     const [rows] = await db.query(
-      "SELECT * FROM applications ORDER BY created_at DESC"
+      "SELECT * FROM applications ORDER BY created_at DESC",
     );
 
     res.json(rows);
@@ -1371,11 +1292,6 @@ app.get("/api/applications", verifyAdmin, async (req, res) => {
   }
 });
 
-
-
-
-
-
 // UPDATE APPLICATIONS SET
 
 app.put("/api/applications/:id/status", async (req, res) => {
@@ -1383,12 +1299,7 @@ app.put("/api/applications/:id/status", async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
 
-    const allowedStatuses = [
-      "pending",
-      "approved",
-      "completed",
-      "rejected",
-    ];
+    const allowedStatuses = ["pending", "approved", "completed", "rejected"];
 
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
@@ -1400,7 +1311,7 @@ app.put("/api/applications/:id/status", async (req, res) => {
     // पहले database से application निकालें
     const [applications] = await db.execute(
       "SELECT * FROM applications WHERE id = ?",
-      [id]
+      [id],
     );
 
     if (applications.length === 0) {
@@ -1413,10 +1324,10 @@ app.put("/api/applications/:id/status", async (req, res) => {
     const application = applications[0];
 
     // Database में status update करें
-    await db.execute(
-      "UPDATE applications SET status = ? WHERE id = ?",
-      [status, id]
-    );
+    await db.execute("UPDATE applications SET status = ? WHERE id = ?", [
+      status,
+      id,
+    ]);
 
     // अगर status Completed है तो WhatsApp message भेजें
     if (status === "completed") {
@@ -1428,7 +1339,7 @@ app.put("/api/applications/:id/status", async (req, res) => {
 
         📞 किसी भी जानकारी के लिए आप हमसे संपर्क कर सकते हैं।
 
-        🙏 हमारी सेवा का उपयोग करने के लिए आपका हार्दिक धन्यवाद।`
+        🙏 हमारी सेवा का उपयोग करने के लिए आपका हार्दिक धन्यवाद।`,
       );
     }
 
@@ -1436,7 +1347,6 @@ app.put("/api/applications/:id/status", async (req, res) => {
       success: true,
       message: "Status updated successfully",
     });
-
   } catch (error) {
     console.error("STATUS UPDATE ERROR:", error);
 
@@ -1447,13 +1357,9 @@ app.put("/api/applications/:id/status", async (req, res) => {
   }
 });
 
-
-
-
-
 //login API add
 
-  app.post("/api/admin/login", async (req, res) => {
+app.post("/api/admin/login", async (req, res) => {
   try {
     const { username, password } = req.body;
 
@@ -1471,7 +1377,7 @@ app.put("/api/applications/:id/status", async (req, res) => {
         WHERE username = ?
         LIMIT 1
       `,
-      [username]
+      [username],
     );
 
     if (!results || results.length === 0) {
@@ -1483,10 +1389,7 @@ app.put("/api/applications/:id/status", async (req, res) => {
 
     const admin = results[0];
 
-    const passwordMatch = await bcrypt.compare(
-      password,
-      admin.password
-    );
+    const passwordMatch = await bcrypt.compare(password, admin.password);
 
     if (!passwordMatch) {
       return res.status(401).json({
@@ -1495,18 +1398,15 @@ app.put("/api/applications/:id/status", async (req, res) => {
       });
     }
 
-
     const token = crypto.randomBytes(32).toString("hex");
 
     activeAdminTokens.add(token);
 
-return res.json({
-  success: true,
-  token: token,
-  message: "Login successful",
-});
-
-    
+    return res.json({
+      success: true,
+      token: token,
+      message: "Login successful",
+    });
   } catch (error) {
     console.error("ADMIN LOGIN ERROR:", error);
 
@@ -1516,12 +1416,6 @@ return res.json({
     });
   }
 });
-
-
-
-
-
-
 
 //Days ike base par DELETE API
 app.delete("/api/applications/delete-old/:days", async (req, res) => {
@@ -1541,14 +1435,13 @@ app.delete("/api/applications/delete-old/:days", async (req, res) => {
       `
       DELETE FROM applications
       WHERE created_at < DATE_SUB(NOW(), INTERVAL ${days} DAY)
-      `
+      `,
     );
 
     res.json({
       success: true,
       message: `${result.affectedRows} old applications deleted successfully`,
     });
-
   } catch (error) {
     console.error("OLD APPLICATIONS DELETE ERROR:", error);
 
@@ -1558,9 +1451,6 @@ app.delete("/api/applications/delete-old/:days", async (req, res) => {
     });
   }
 });
-
-
-
 
 //MULTIPLE DELETE API
 
@@ -1579,14 +1469,13 @@ app.delete("/api/applications/delete-selected", async (req, res) => {
 
     const [result] = await db.execute(
       `DELETE FROM applications WHERE id IN (${placeholders})`,
-      ids
+      ids,
     );
 
     res.json({
       success: true,
       message: `${result.affectedRows} applications deleted successfully`,
     });
-
   } catch (error) {
     console.error("MULTIPLE DELETE ERROR:", error);
 
@@ -1597,18 +1486,14 @@ app.delete("/api/applications/delete-selected", async (req, res) => {
   }
 });
 
-
-
-
 //DELETE API
 app.delete("/api/applications/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    const [result] = await db.execute(
-      "DELETE FROM applications WHERE id = ?",
-      [id]
-    );
+    const [result] = await db.execute("DELETE FROM applications WHERE id = ?", [
+      id,
+    ]);
 
     if (result.affectedRows === 0) {
       return res.status(404).json({
@@ -1621,7 +1506,6 @@ app.delete("/api/applications/:id", async (req, res) => {
       success: true,
       message: "Application deleted successfully",
     });
-
   } catch (error) {
     console.error("APPLICATION DELETE ERROR:", error);
 
@@ -1631,7 +1515,6 @@ app.delete("/api/applications/:id", async (req, res) => {
     });
   }
 });
-
 
 // LISTEN SERVER
 
